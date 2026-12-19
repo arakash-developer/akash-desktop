@@ -28,6 +28,8 @@
       "main.js",
       "launcher.js",
       "launcher-main.js",
+      "google-auth.js",
+      "google-oauth.json",
       "user-agents.json",
       "audio.ps1",
       "send-to-akashtv.vbs",

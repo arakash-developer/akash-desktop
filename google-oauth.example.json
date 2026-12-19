@@ -1,0 +1,5 @@
+{
+  "desktop": { "clientId": "YOUR-DESKTOP-CLIENT-ID.apps.googleusercontent.com", "clientSecret": "YOUR-DESKTOP-CLIENT-SECRET" },
+  "android": { "clientId": "YOUR-ANDROID-CLIENT-ID.apps.googleusercontent.com", "packageName": "com.akash.com" },
+  "web": { "clientId": "YOUR-WEB-CLIENT-ID.apps.googleusercontent.com" }
+}
