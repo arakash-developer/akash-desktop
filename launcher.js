@@ -1281,7 +1281,8 @@ http.createServer((req, res) => {
     res.writeHead(200, { 'Content-Type': 'application/json' });
     return res.end(JSON.stringify({ msg, running: isRunning() }));
   }
-  res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+  // No-store: the phone (WebView/browser) must always refetch, never show a stale cached page
+  res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
   res.end(page(msg, u.searchParams.get('desktop') === '1'));
 }).listen(PORT, '0.0.0.0', () => {
   const ips = Object.values(os.networkInterfaces()).flat()
