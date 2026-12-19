@@ -124,5 +124,11 @@ module.exports = function (DATA) {
   }
   let lastPhone = null;
 
-  return { getAccount, login, logout, checkPhoneToken, status: () => ({ pc: getAccount(), phone: lastPhone }) };
+  // Called every so often by the launcher with this PC's current LAN link while someone is signed in.
+  function pushConnection(link) {
+    const acc = getAccount();
+    if (acc) postJSON(RELAY_URL, { email: acc.email, link });
+  }
+
+  return { getAccount, login, logout, checkPhoneToken, pushConnection, status: () => ({ pc: getAccount(), phone: lastPhone }) };
 };
