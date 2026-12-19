@@ -1107,25 +1107,13 @@ http.createServer((req, res) => {
   for (const ip of ips) console.log(`  http://${ip}:${PORT}/?key=${KEY}`);
 }).on('error', (e) => console.log('[LAUNCHER] could not listen on port ' + PORT + ':', e.code));
 
-// ---- LAN auto-discovery: a phone signed into the same Google account finds this PC
-// without anyone pasting a link. The phone broadcasts {type:'akash-discover', email},
-// and only the PC signed in with that same email answers back with its link.
-const DISCOVERY_PORT = 58123;
-try {
-  const dgram = require('dgram');
-  const sock = dgram.createSocket({ type: 'udp4', reuseAddr: true });
-  sock.on('message', (msg, rinfo) => {
-    let req;
-    try { req = JSON.parse(msg.toString('utf8')); } catch { return; }
-    if (!req || req.type !== 'akash-discover' || !req.email) return;
-    const account = googleAuth.getAccount();
-    if (!account || account.email.toLowerCase() !== String(req.email).toLowerCase()) return;
-    const ip = Object.values(os.networkInterfaces()).flat()
-      .find((i) => i && i.family === 'IPv4' && !i.internal)?.address;
-    if (!ip) return;
-    const reply = Buffer.from(JSON.stringify({ type: 'akash-here', link: `http://${ip}:${PORT}/?key=${KEY}` }));
-    sock.send(reply, rinfo.port, rinfo.address);
-  });
-  sock.on('error', (e) => console.log('[LAUNCHER] discovery socket error:', e.code));
-  sock.bind(DISCOVERY_PORT, '0.0.0.0');
-} catch (e) { console.log('[LAUNCHER] could not start discovery:', e.message); }
+// ---- Auto-discovery: a phone signed into the same Google account finds this PC without
+// anyone pasting a link. While someone is signed in here, keep the pairing relay (akash
+// website) updated with our current LAN link so the phone can look it up by email.
+function pushConnection() {
+  const ip = Object.values(os.networkInterfaces()).flat()
+    .find((i) => i && i.family === 'IPv4' && !i.internal)?.address;
+  if (ip) googleAuth.pushConnection(`http://${ip}:${PORT}/?key=${KEY}`);
+}
+setTimeout(pushConnection, 2000);
+setInterval(pushConnection, 60 * 1000);
