@@ -212,6 +212,11 @@ function createWindow() {
     title: 'AKASH TV', icon: path.join(__dirname, 'assets', 'icon.png'), x: disp.bounds.x + 50, y: disp.bounds.y + 50, width: 1280, height: 720, fullscreen: true, autoHideMenuBar: true, backgroundColor: '#000000',
     webPreferences: { nodeIntegration: false, contextIsolation: true, sandbox: true, backgroundThrottling: false }
   });
+  win.once('ready-to-show', bringToFront);
+  win.webContents.once('did-finish-load', bringToFront);
+  // YouTube TV reloads a few times while it starts; push it to the front again once it has settled
+  setTimeout(bringToFront, 3000);
+  setTimeout(bringToFront, 7000);
   win.on('page-title-updated', (e) => e.preventDefault()); // keep "AKASH TV" as window title
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
 
@@ -262,7 +267,28 @@ function flushStorage() {
   try { session.defaultSession.flushStorageData(); session.defaultSession.cookies.flushStore(); } catch {}
 }
 
+// Put the TV window above every other window. Windows blocks background apps from taking focus,
+// so pin it on top for a moment (that always works), focus it, then unpin.
+function bringToFront() {
+  if (!win) return;
+  if (win.isMinimized()) win.restore();
+  win.show();
+  win.setAlwaysOnTop(true, 'screen-saver');
+  win.moveTop();
+  win.focus();
+  win.webContents.focus();
+  setTimeout(() => { if (win) win.setAlwaysOnTop(false); }, 1500);
+}
+
+// Only one AKASH TV: starting it again (e.g. Start from the phone) just brings the running one to the front
+if (!app.requestSingleInstanceLock()) {
+  app.quit();
+} else {
+  app.on('second-instance', () => bringToFront());
+}
+
 app.whenReady().then(() => {
+  if (!app.hasSingleInstanceLock()) return;
   createWindow();
   setInterval(flushStorage, 30000);
   globalShortcut.register('F11', () => win && win.setFullScreen(!win.isFullScreen()));

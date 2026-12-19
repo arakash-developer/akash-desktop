@@ -23,12 +23,24 @@ function loadKey() {
 const KEY = loadKey();
 
 let child = null;
-const isRunning = () => !!child && child.exitCode === null && !child.killed;
+// Running = started by us, or an "AKASH TV" window exists (e.g. opened from the desktop shortcut)
+const isRunning = () => {
+  if (child && child.exitCode === null && !child.killed) return true;
+  try {
+    const out = require('child_process').execFileSync('tasklist', ['/FI', 'WINDOWTITLE eq AKASH TV', '/NH'], { windowsHide: true, encoding: 'utf8' });
+    return /electron\.exe/i.test(out);
+  } catch { return false; }
+};
 
 function startApp() {
-  if (isRunning()) return 'AKASH TV is already running';
   const env = { ...process.env };
   delete env.ELECTRON_RUN_AS_NODE;
+  if (isRunning()) {
+    // App is already open: a second start makes it jump in front of all windows (then exits)
+    spawn(ELECTRON, [ROOT], { cwd: ROOT, env, detached: true, stdio: 'ignore' }).unref();
+    console.log('[LAUNCHER] app already running, brought to front');
+    return 'AKASH TV brought to front';
+  }
   child = spawn(ELECTRON, [ROOT], { cwd: ROOT, env, detached: true, stdio: 'ignore' });
   child.on('exit', () => { child = null; });
   child.unref();
@@ -293,7 +305,8 @@ const page = (msg) => `<!doctype html><meta name="viewport" content="width=devic
   #sheet .box{width:100%;background:#1c1c1c;border-radius:20px 20px 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom));display:flex;justify-content:space-around}
   #sheet button{display:flex;flex-direction:column;align-items:center;gap:8px;background:none;border:0;color:#fff;font-size:14px;width:30%}
   #sheet button span{width:64px;height:64px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#2a2a2a}
-  .big.stop{background:#333}
+  .big.stop{background:#333;padding:14px 48px;font-size:18px}
+  .big.front{display:none} body.running .big.front{display:flex}
   .spin{width:22px;height:22px;border:3px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:r .8s linear infinite}
   @keyframes r{to{transform:rotate(360deg)}}
   body.busy .big,body.busy nav button{opacity:.45;pointer-events:none}
@@ -369,6 +382,7 @@ const page = (msg) => `<!doctype html><meta name="viewport" content="width=devic
   <img src="/icon.png" alt="">
   <h2>AKASH TV</h2>
   <p id="msg"><i></i><span>${msg}</span></p>
+  <button class="big front" id="frontbtn" onclick="act('start')">${svg('up', 22)} Bring to front</button>
   <button class="big" id="bigbtn" onclick="act(running ? 'stop' : 'start')"></button>
 </main>
 <section id="sound" class="pane">
@@ -443,7 +457,10 @@ const page = (msg) => `<!doctype html><meta name="viewport" content="width=devic
   let running = ${JSON.stringify(msg)}.includes('running');
 
   // One main button: shows Start when stopped, Stop when running
-  function renderBig() { big.innerHTML = running ? BIG.stop : BIG.start; big.classList.toggle('stop', running); }
+  function renderBig() {
+    big.innerHTML = running ? BIG.stop : BIG.start; big.classList.toggle('stop', running);
+    document.body.classList.toggle('running', running); // shows "Bring to front" while the app is open
+  }
   function setStatus(text, state) {
     msg.className = state || '';
     msg.querySelector('span').textContent = text;
