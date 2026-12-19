@@ -507,7 +507,7 @@ const page = (msg, desktop) => `<!doctype html><meta name="viewport" content="wi
 </section>
 <nav>
   <div class="brand"><img src="/icon.png" alt=""><b>Akash</b></div>
-  <button id="nav-home" onclick="act('status')">${svg('home')}Home</button>
+  <button id="nav-home" class="active" onclick="goHome()">${svg('home')}Home</button>
   <button id="nav-clip" onclick="showClips(true)">${svg('clip')}Clipboard</button>
   <button id="nav-files" onclick="showFiles(true)">${svg('file')}Files</button>
   <button id="nav-sound" onclick="showPane('sound')">${svg('sound')}Sound</button>
@@ -579,6 +579,14 @@ const page = (msg, desktop) => `<!doctype html><meta name="viewport" content="wi
     } catch { setStatus('PC not reachable', ''); }
     setBusy(false);
   }
+  // Just switches back to the main view -- no server round-trip, so no busy-dimming
+  // (status already keeps itself current via the Start/Stop button and periodic polling).
+  function goHome() {
+    if (document.body.classList.contains('clipview')) showClips(false);
+    if (document.body.classList.contains('fileview')) showFiles(false);
+    closePane();
+    document.getElementById('nav-home').classList.add('active');
+  }
   setStatus(msg.textContent, ${JSON.stringify(msg)}.includes('running') ? 'on' : '');
   // ---- Clipboard view (#clips) ----
   let clipTimer = null, clipData = [];
@@ -591,6 +599,7 @@ const page = (msg, desktop) => `<!doctype html><meta name="viewport" content="wi
     if (on) { closePane(); showClips(false); }
     document.body.classList.toggle('fileview', on);
     document.getElementById('nav-files').classList.toggle('active', on);
+    document.getElementById('nav-home').classList.toggle('active', !on);
     if (on && location.hash !== '#files') history.replaceState(null, '', '#files');
     if (!on && location.hash === '#files') history.replaceState(null, '', location.pathname + location.search);
     clearInterval(filesTimer);
@@ -676,6 +685,7 @@ const page = (msg, desktop) => `<!doctype html><meta name="viewport" content="wi
     pane = name;
     document.body.classList.add('view-' + name);
     document.getElementById('nav-' + name).classList.add('active');
+    document.getElementById('nav-home').classList.remove('active');
     history.replaceState(null, '', '#' + name);
     const load = name === 'sound' ? loadSound : name === 'display' ? loadDisplays : loadAccount;
     load(); paneTimer = setInterval(load, name === 'sound' ? 3000 : name === 'display' ? 6000 : 2500);
@@ -790,6 +800,7 @@ const page = (msg, desktop) => `<!doctype html><meta name="viewport" content="wi
     if (on && document.body.classList.contains('fileview')) showFiles(false);
     document.body.classList.toggle('clipview', on);
     document.getElementById('nav-clip').classList.toggle('active', on);
+    document.getElementById('nav-home').classList.toggle('active', !on);
     if (on && location.hash !== '#clips') history.replaceState(null, '', '#clips' );
     if (!on && location.hash) history.replaceState(null, '', location.pathname + location.search);
     clearInterval(clipTimer);
