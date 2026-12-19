@@ -126,7 +126,7 @@ public class MainActivity extends Activity {
         box.setOrientation(LinearLayout.VERTICAL);
         box.setGravity(Gravity.CENTER);
         box.setPadding(dp(24), dp(24), dp(24), dp(24));
-        box.setBackgroundColor(Color.parseColor("#111111"));
+        box.setBackgroundColor(Color.parseColor("#121212"));
 
         TextView title = new TextView(this);
         title.setText("Akash");
@@ -139,7 +139,7 @@ public class MainActivity extends Activity {
         TextView hint = new TextView(this);
         hint.setText((error != null ? error + "\n\n" : "") +
                 "Paste your PC link.\nOn the PC: right-click the Akash tray icon → Copy phone link.\nIt looks like http://192.168.1.103:8765/?key=...");
-        hint.setTextColor(Color.parseColor("#aaaaaa"));
+        hint.setTextColor(Color.parseColor("#ADB1B6"));
         hint.setTextSize(15);
         hint.setGravity(Gravity.CENTER);
         hint.setPadding(0, dp(12), 0, dp(20));
@@ -149,7 +149,7 @@ public class MainActivity extends Activity {
         input.setInputType(InputType.TYPE_TEXT_VARIATION_URI);
         input.setSingleLine(true);
         input.setTextColor(Color.WHITE);
-        input.setHintTextColor(Color.parseColor("#666666"));
+        input.setHintTextColor(Color.parseColor("#7F8286"));
         input.setHint("http://192.168.1.103:8765/?key=...");
         input.setText(prefs.getString("pc_link", ""));
         box.addView(input, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
@@ -164,7 +164,7 @@ public class MainActivity extends Activity {
 
         Button save = new Button(this);
         save.setText("Connect");
-        save.setBackgroundColor(Color.parseColor("#e0102e"));
+        save.setBackgroundColor(Color.parseColor("#F46721"));
         save.setTextColor(Color.WHITE);
         save.setOnClickListener(v -> {
             String link = input.getText().toString().trim();
@@ -182,7 +182,7 @@ public class MainActivity extends Activity {
 
         TextView ver = new TextView(this);
         ver.setText("Version " + versionName());
-        ver.setTextColor(Color.parseColor("#555555"));
+        ver.setTextColor(Color.parseColor("#545556"));
         ver.setGravity(Gravity.CENTER);
         ver.setPadding(0, dp(24), 0, 0);
         ver.setOnClickListener(v -> checkForUpdate(true));
@@ -195,7 +195,7 @@ public class MainActivity extends Activity {
 
     private void showWeb(String link) {
         web = new WebView(this);
-        web.setBackgroundColor(Color.parseColor("#111111"));
+        web.setBackgroundColor(Color.parseColor("#121212"));
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
@@ -268,7 +268,7 @@ public class MainActivity extends Activity {
         box.setOrientation(LinearLayout.VERTICAL);
         box.setGravity(Gravity.CENTER);
         box.setPadding(dp(24), dp(24), dp(24), dp(24));
-        box.setBackgroundColor(Color.parseColor("#111111"));
+        box.setBackgroundColor(Color.parseColor("#121212"));
         TextView t = new TextView(this);
         t.setText("Can't reach the PC\n\nIs the PC on, on the same Wi-Fi, with Akash running?\n\n(" + why + ")");
         t.setTextColor(Color.WHITE);

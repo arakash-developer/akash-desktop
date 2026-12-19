@@ -1,17 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
-  <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#ff3d3d"/>
-      <stop offset="1" stop-color="#a80024"/>
-    </linearGradient>
-  </defs>
-  <rect x="8" y="8" width="240" height="240" rx="56" fill="url(#bg)"/>
-  <!-- antenna -->
-  <path d="M100 44 L128 72 L156 44" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
-  <!-- tv body -->
-  <rect x="40" y="72" width="176" height="124" rx="24" fill="#fff"/>
-  <!-- play -->
-  <path d="M112 106 L162 134 L112 162 Z" fill="#d10a2e" stroke="#d10a2e" stroke-width="8" stroke-linejoin="round"/>
-  <!-- stand -->
-  <rect x="88" y="206" width="80" height="12" rx="6" fill="#fff"/>
+  <!-- App icon: Akash mark on Tint 02 (#F9F1ED), colors from the brand guide -->
+  <rect x="8" y="8" width="240" height="240" rx="56" fill="#F9F1ED"/>
+  <g transform="translate(26 62) scale(2.32)">
+    <g transform="translate(-7 -4)">
+      <defs><clipPath id="i"><path d="M34 58 L62 8 Q64 4.5 66 8 L94 58 Z"/></clipPath></defs>
+      <path fill="#F46721" d="M8 58 L36 8 Q38 4.5 40 8 L68 58 Z"/>
+      <path fill="#F28D3B" d="M34 58 L62 8 Q64 4.5 66 8 L94 58 Z"/>
+      <g clip-path="url(#i)"><path fill="#D34624" d="M8 58 L36 8 Q38 4.5 40 8 L68 58 Z"/></g>
+    </g>
+  </g>
 </svg>
