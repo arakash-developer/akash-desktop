@@ -1,7 +1,7 @@
 {
   "name": "akash",
   "productName": "Akash",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Akash: YouTube TV for your PC, controlled from your phone",
   "main": "main.js",
   "scripts": {

@@ -3,3 +3,4 @@ dist/
 pairings/
 launcher-hidden.vbs
 dist-test/
+dist-release/
