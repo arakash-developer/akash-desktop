@@ -298,7 +298,7 @@ const ICONS = {
 };
 const svg = (n, size = 26) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="currentColor">${ICONS[n]}</svg>`;
 
-const page = (msg) => `<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+const page = (msg, desktop) => `<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Akash</title>
 <link rel="icon" href="/icon.png"><link rel="apple-touch-icon" href="/icon.png">
 <link rel="manifest" href="/manifest.json?key=${KEY}"><meta name="theme-color" content="#121212"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;500;600;700&display=swap">
@@ -395,7 +395,28 @@ const page = (msg) => `<!doctype html><meta name="viewport" content="width=devic
   #confirm h3{margin:0 0 6px;font-size:20px} #confirm p{margin:0 0 20px;opacity:.7;font-size:15px}
   #confirm .row{display:flex;gap:10px} #confirm .row button{flex:1;border:0;border-radius:12px;padding:14px;font-size:16px;color:#fff}
   #confirm .no{background:#545556} #confirm .yes{background:#F46721;font-weight:600}
+  nav .brand{display:none}
+
+  /* ---------- desktop app (left sidebar, content on the right) ---------- */
+  body.desktop nav{position:fixed;left:0;top:0;bottom:0;right:auto;width:108px;height:auto;
+    flex-direction:column;justify-content:flex-start;align-items:stretch;gap:6px;
+    padding:22px 10px;border-top:0;border-right:1px solid #2f3133}
+  body.desktop nav .brand{display:flex;flex-direction:column;align-items:center;gap:6px;margin-bottom:18px}
+  body.desktop nav .brand img{width:36px;height:36px}
+  body.desktop nav .brand b{font-size:13px;font-weight:600;color:#fff}
+  body.desktop nav button{flex:none;border-radius:12px;padding:12px 4px}
+  body.desktop nav button:hover{background:#2a2c2e;color:#fff}
+  body.desktop nav button.active{background:#33211a;color:#F28761}
+  body.desktop nav .power{margin-top:auto}
+  body.desktop main,body.desktop .pane,body.desktop #clips,body.desktop #files{
+    margin-left:108px;padding:40px 40px 40px;min-height:100vh;box-sizing:border-box}
+  body.desktop main{justify-content:center;align-items:center}
+  body.desktop .pane,body.desktop #clips,body.desktop #files{max-width:720px}
+  body.desktop #sheet{padding-left:108px}
+  body.desktop #sheet .box{max-width:460px;margin:0 auto;border-radius:20px}
+  body.desktop #toast{left:124px}
 </style>
+<body class="${desktop ? 'desktop' : ''}">
 <main>
   <img src="/icon.png" alt="">
   <h2>Akash</h2>
@@ -441,6 +462,7 @@ const page = (msg) => `<!doctype html><meta name="viewport" content="width=devic
   <div id="clip-list"><p class="empty">Loading...</p></div>
 </section>
 <nav>
+  <div class="brand"><img src="/icon.png" alt=""><b>Akash</b></div>
   <button id="nav-home" onclick="act('status')">${svg('home')}Home</button>
   <button id="nav-clip" onclick="showClips(true)">${svg('clip')}Clipboard</button>
   <button id="nav-files" onclick="showFiles(true)">${svg('file')}Files</button>
@@ -997,7 +1019,7 @@ http.createServer((req, res) => {
     return res.end(JSON.stringify({ msg, running: isRunning() }));
   }
   res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
-  res.end(page(msg));
+  res.end(page(msg, u.searchParams.get('desktop') === '1'));
 }).listen(PORT, '0.0.0.0', () => {
   const ips = Object.values(os.networkInterfaces()).flat()
     .filter((i) => i && i.family === 'IPv4' && !i.internal).map((i) => i.address);

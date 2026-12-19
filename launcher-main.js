@@ -28,7 +28,7 @@ module.exports = function runLauncher(DATA_DIR, opts = {}) {
     let key = '';
     try { key = JSON.parse(fs.readFileSync(keyFile, 'utf8')).key; } catch {}
     dash = new BrowserWindow({
-      width: 480, height: 860, minWidth: 380, minHeight: 600, title: 'Akash', backgroundColor: '#121212',
+      width: 980, height: 660, minWidth: 760, minHeight: 540, title: 'Akash', backgroundColor: '#121212',
       icon: path.join(__dirname, 'assets', 'icon.png'), autoHideMenuBar: true, show: false
     });
     dash.setMenuBarVisibility(false);
@@ -36,7 +36,8 @@ module.exports = function runLauncher(DATA_DIR, opts = {}) {
     dash.webContents.setWindowOpenHandler(({ url }) => { shell.openExternal(url); return { action: 'deny' }; });
     dash.once('ready-to-show', () => dash.show());
     dash.on('closed', () => { dash = null; });
-    const load = (n) => dash && dash.loadURL(`http://127.0.0.1:8765/?key=${key}`).catch(() => n > 0 && setTimeout(() => load(n - 1), 500));
+    // &desktop=1 switches the page to the left-sidebar layout instead of the phone's bottom nav bar
+    const load = (n) => dash && dash.loadURL(`http://127.0.0.1:8765/?key=${key}&desktop=1`).catch(() => n > 0 && setTimeout(() => load(n - 1), 500));
     load(20);
   }
 
