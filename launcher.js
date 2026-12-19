@@ -302,6 +302,7 @@ const page = (msg) => `<!doctype html><meta name="viewport" content="width=devic
 <link rel="icon" href="/icon.png"><link rel="apple-touch-icon" href="/icon.png">
 <link rel="manifest" href="/manifest.json?key=${KEY}"><meta name="theme-color" content="#121212"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;500;600;700&display=swap">
 <style>
+  button,input,textarea{font-family:inherit}
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   body{margin:0;background:#121212;color:#fff;font:18px 'Albert Sans',system-ui,sans-serif;min-height:100vh}
   main{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;min-height:100vh;padding:16px 16px 110px}
