@@ -282,23 +282,25 @@ const POWER = {
   shutdown: { msg: 'PC is shutting down',   run: () => execFile('shutdown', ['/s', '/t', '0']) }
 };
 
+// A single consistent outline icon set (uniform stroke, rounded joins) instead of mismatched
+// solid-fill glyphs, so the nav reads as one deliberate, on-brand set rather than default icons.
 const ICONS = {
-  sound: '<path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
-  mute:  '<path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9l6 6M22 9l-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
-  display: '<path d="M3 4h18a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1h-7v2h3v2H7v-2h3v-2H3a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zm1 2v9h16V6z"/>',
-  file:  '<path d="M6 2h8l6 6v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm7 1.5V9h5.5zM8 13v2h8v-2zm0 4v2h5v-2z"/>',
-  up:    '<path d="M12 3l6 6h-4v6h-4V9H6zM4 19h16v2H4z"/>',
-  down:  '<path d="M10 3h4v6h4l-6 6-6-6h4zM4 19h16v2H4z"/>',
-  clip:  '<path d="M9 3h6a1 1 0 0 1 1 1v1h2a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2V4a1 1 0 0 1 1-1zm0 2v2h6V5zm-1 6v2h8v-2zm0 4v2h6v-2z"/>',
-  home:  '<path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/>',
-  play:  '<path d="M7 4l14 8-14 8z"/>',
-  stop:  '<rect x="5" y="5" width="14" height="14" rx="2"/>',
-  power: '<path d="M12 2v10M6.3 5.7a8 8 0 1 0 11.4 0" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>',
-  account: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0z"/>',
-  sleep: '<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/>',
-  restart: '<path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>'
+  home:    '<path d="M4 11.5 12 4l8 7.5"/><path d="M6 10v9.3a.7.7 0 0 0 .7.7H10v-5.6h4V20h3.3a.7.7 0 0 0 .7-.7V10"/>',
+  clip:    '<rect x="5.5" y="4" width="13" height="17" rx="1.8"/><path d="M9 4V3.3A1.3 1.3 0 0 1 10.3 2h3.4A1.3 1.3 0 0 1 15 3.3V4"/><path d="M8.5 11h7M8.5 15h7"/>',
+  file:    '<path d="M7 3h6.2L19 8.8V20a1.3 1.3 0 0 1-1.3 1.3H7A1.3 1.3 0 0 1 5.7 20V4.3A1.3 1.3 0 0 1 7 3Z"/><path d="M13 3v5.3h6"/>',
+  sound:   '<path d="M4.5 9.5h3l4.5-3.8v12.6l-4.5-3.8h-3a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1Z"/><path d="M15.5 8.8a5 5 0 0 1 0 6.4"/><path d="M18.3 6.3a8.7 8.7 0 0 1 0 11.4"/>',
+  mute:    '<path d="M4.5 9.5h3l4.5-3.8v12.6l-4.5-3.8h-3a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1Z"/><path d="M16 9l5.5 6M21.5 9 16 15"/>',
+  display: '<rect x="3.5" y="4.5" width="17" height="12" rx="1.6"/><path d="M8.5 20.5h7M12 16.5v4"/>',
+  account: '<circle cx="12" cy="8.2" r="3.6"/><path d="M4.8 20.3a7.2 7.2 0 0 1 14.4 0"/>',
+  power:   '<path d="M12 2.5v9.5M6.3 5.7a8 8 0 1 0 11.4 0"/>',
+  sleep:   '<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/>',
+  restart: '<path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/>',
+  up:      '<path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/>',
+  down:    '<path d="M12 5v14M5.5 12.5 12 19l6.5-6.5"/>',
+  play:    '<path d="M7 4.5 19 12 7 19.5Z" fill="currentColor" stroke="none"/>',
+  stop:    '<rect x="5.5" y="5.5" width="13" height="13" rx="3" fill="currentColor" stroke="none"/>'
 };
-const svg = (n, size = 26) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="currentColor">${ICONS[n]}</svg>`;
+const svg = (n, size = 26) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICONS[n]}</svg>`;
 
 const page = (msg, desktop) => `<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>${desktop ? 'Akash Desktop' : 'Akash'}</title>
