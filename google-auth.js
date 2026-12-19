@@ -39,6 +39,23 @@ function getJSON(urlStr) {
 }
 const verified = (v) => v === true || v === 'true';
 
+// Pairing relay (akash-website, backed by MongoDB): lets the phone find this PC by Google
+// account instead of pasting a link. Not a security boundary -- just a directory, the same
+// way "copy the phone link" was; the real access control is still the ?key= in the link.
+const RELAY_URL = 'https://akashsoft.vercel.app/api/connect';
+function postJSON(urlStr, data) {
+  return new Promise((resolve) => {
+    const body = JSON.stringify(data);
+    const u = new URL(urlStr);
+    const req = https.request(
+      { hostname: u.hostname, path: u.pathname, method: 'POST', headers: { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(body) } },
+      (res) => { res.on('data', () => {}); res.on('end', resolve); }
+    );
+    req.on('error', () => resolve());
+    req.write(body); req.end();
+  });
+}
+
 module.exports = function (DATA) {
   const FILE = path.join(DATA, 'google-account.json');
   const getAccount = () => { try { return JSON.parse(fs.readFileSync(FILE, 'utf8')); } catch { return null; } };
