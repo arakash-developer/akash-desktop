@@ -293,6 +293,7 @@ const ICONS = {
   play:  '<path d="M7 4l14 8-14 8z"/>',
   stop:  '<rect x="5" y="5" width="14" height="14" rx="2"/>',
   power: '<path d="M12 2v10M6.3 5.7a8 8 0 1 0 11.4 0" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>',
+  account: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0z"/>',
   sleep: '<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/>',
   restart: '<path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>'
 };
@@ -335,8 +336,17 @@ const page = (msg, desktop) => `<!doctype html><meta name="viewport" content="wi
   #clips{display:none;padding:16px 16px 110px;max-width:640px;margin:0 auto}
   body.clipview main{display:none} body.clipview #clips{display:block}
   .pane{display:none;padding:16px 16px 110px;max-width:640px;margin:0 auto}
-  body.view-sound main,body.view-display main{display:none}
-  body.view-sound #sound,body.view-display #display{display:block}
+  body.view-sound main,body.view-display main,body.view-account main{display:none}
+  body.view-sound #sound,body.view-display #display,body.view-account #account{display:block}
+  .acct{background:#232526;border:1px solid #2f3133;border-radius:14px;padding:18px;display:flex;align-items:center;gap:14px}
+  .acct img{width:52px;height:52px;border-radius:50%;background:#2f3133}
+  .acct .who{flex:1;min-width:0} .acct .who b{display:block;font-size:16px}
+  .acct .who span{display:block;opacity:.6;font-size:13px;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .gbtn{display:flex;align-items:center;justify-content:center;gap:10px;background:#fff;color:#1f1f1f;border:0;border-radius:12px;padding:14px 18px;font-size:15px;font-weight:600;width:100%}
+  .gbtn:disabled{opacity:.6}
+  .outbtn{background:#2f3133;color:#fff;border:0;border-radius:10px;padding:10px 16px;font-size:14px;flex:none}
+  .phonelink{margin-top:16px;padding:14px;background:#232526;border:1px solid #2f3133;border-radius:14px;font-size:14px;opacity:.85}
+  .phonelink b{color:#2EC21B} .phonelink b.off{color:#7F8286}
   .pane header{display:flex;align-items:center;justify-content:space-between;margin:4px 0 14px}
   .pane h2{font-size:22px;margin:0} .pane header small{opacity:.6;font-size:13px}
   .hint{opacity:.6;font-size:14px;margin:0 0 14px}
