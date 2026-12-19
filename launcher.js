@@ -305,25 +305,25 @@ const svg = (n, size = 26) => `<svg width="${size}" height="${size}" viewBox="0 
 const page = (msg, desktop) => `<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>${desktop ? 'Akash Desktop' : 'Akash'}</title>
 <link rel="icon" href="/icon.png"><link rel="apple-touch-icon" href="/icon.png">
-<link rel="manifest" href="/manifest.json?key=${KEY}"><meta name="theme-color" content="#121212"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;500;600;700&display=swap">
+<link rel="manifest" href="/manifest.json?key=${KEY}"><meta name="theme-color" content="#ffffff"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;500;600;700&display=swap">
 <style>
   button,input,textarea{font-family:inherit}
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  body{margin:0;background:#121212;color:#fff;font:18px 'Albert Sans',system-ui,sans-serif;min-height:100vh}
+  body{margin:0;background:#fff;color:#121212;font:18px 'Albert Sans',system-ui,sans-serif;min-height:100vh}
   main{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;min-height:100vh;padding:16px 16px 110px}
   main img{width:96px;height:96px}
   h2{margin:0} #msg{opacity:.7;margin:0;text-align:center}
   .big{display:flex;align-items:center;gap:10px;background:#F46721;color:#fff;border:0;padding:20px 56px;border-radius:16px;font-size:24px}
-  nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:#232526;border-top:1px solid #2f3133;padding:8px 8px calc(8px + env(safe-area-inset-bottom))}
-  nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:0;color:#ADB1B6;font-size:12px;padding:6px 0}
-  nav button:active{color:#fff} nav .power{color:#F28761}
-  #sheet{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:flex-end}
+  nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:#fff;border-top:1px solid #E7EBEE;padding:8px 8px calc(8px + env(safe-area-inset-bottom))}
+  nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:0;color:#7F8286;font-size:12px;padding:6px 0}
+  nav button:active{color:#121212} nav .power{color:#F28761}
+  #sheet{position:fixed;inset:0;background:rgba(18,18,18,.45);display:none;align-items:flex-end}
   #sheet.open{display:flex}
-  #sheet .box{width:100%;background:#232526;border-radius:20px 20px 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom));display:flex;justify-content:space-around}
-  #sheet button{display:flex;flex-direction:column;align-items:center;gap:8px;background:none;border:0;color:#fff;font-size:14px;width:30%}
-  #sheet button span{width:64px;height:64px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#2f3133}
-  .big.stop{background:#545556;padding:14px 48px;font-size:18px}
-  .upd{display:none;width:100%;max-width:360px;background:#1d2c38;border:1px solid #315777;border-radius:14px;padding:12px 14px;font-size:14px;text-align:center}
+  #sheet .box{width:100%;background:#fff;border-radius:20px 20px 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom));display:flex;justify-content:space-around}
+  #sheet button{display:flex;flex-direction:column;align-items:center;gap:8px;background:none;border:0;color:#121212;font-size:14px;width:30%}
+  #sheet button span{width:64px;height:64px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#F3F4F6}
+  .big.stop{background:#fff;color:#545556;border:1px solid #E7EBEE;padding:14px 48px;font-size:18px}
+  .upd{display:none;width:100%;max-width:360px;background:#E6EFF5;border:1px solid #81B5E0;border-radius:14px;padding:12px 14px;font-size:14px;text-align:center}
   .upd.show{display:block} .upd b{display:block;font-size:15px;margin-bottom:6px}
   .upd button{background:#315777;color:#fff;border:0;border-radius:10px;padding:10px 16px;font-size:15px;font-weight:600;margin-top:8px}
   .upd .bar{margin-top:8px}
@@ -341,27 +341,27 @@ const page = (msg, desktop) => `<!doctype html><meta name="viewport" content="wi
   .pane{display:none;padding:16px 16px 110px;max-width:640px;margin:0 auto}
   body.view-sound main,body.view-display main,body.view-account main{display:none}
   body.view-sound #sound,body.view-display #display,body.view-account #account{display:block}
-  .acct{background:#232526;border:1px solid #2f3133;border-radius:14px;padding:18px;display:flex;align-items:center;gap:14px}
-  .acct img,.acct .ph{width:52px;height:52px;border-radius:50%;background:#2f3133;flex:none}
+  .acct{background:#fff;border:1px solid #E7EBEE;border-radius:14px;padding:18px;display:flex;align-items:center;gap:14px;box-shadow:0 10px 30px rgba(18,18,18,.06)}
+  .acct img,.acct .ph{width:52px;height:52px;border-radius:50%;background:#F3F4F6;flex:none}
   .acct .ph{display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:600;color:#F28761}
   .acct .who{flex:1;min-width:0} .acct .who b{display:block;font-size:16px}
   .acct .who span{display:block;opacity:.6;font-size:13px;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .gbtn{display:flex;align-items:center;justify-content:center;gap:10px;background:#fff;color:#1f1f1f;border:0;border-radius:12px;padding:14px 18px;font-size:15px;font-weight:600;width:100%}
+  .gbtn{display:flex;align-items:center;justify-content:center;gap:10px;background:#fff;color:#1f1f1f;border:1px solid #E7EBEE;border-radius:12px;padding:14px 18px;font-size:15px;font-weight:600;width:100%}
   .gbtn:disabled{opacity:.6}
-  .outbtn{background:#2f3133;color:#fff;border:0;border-radius:10px;padding:10px 16px;font-size:14px;flex:none}
-  .phonelink{margin-top:16px;padding:14px;background:#232526;border:1px solid #2f3133;border-radius:14px;font-size:14px;opacity:.85}
+  .outbtn{background:#F3F4F6;color:#121212;border:0;border-radius:10px;padding:10px 16px;font-size:14px;flex:none}
+  .phonelink{margin-top:16px;padding:14px;background:#fff;border:1px solid #E7EBEE;border-radius:14px;font-size:14px}
   .phonelink b{color:#2EC21B} .phonelink b.off{color:#7F8286}
   .pane header{display:flex;align-items:center;justify-content:space-between;margin:4px 0 14px}
   .pane h2{font-size:22px;margin:0} .pane header small{opacity:.6;font-size:13px}
   .hint{opacity:.6;font-size:14px;margin:0 0 14px}
-  .volbox{display:flex;align-items:center;gap:12px;background:#232526;border:1px solid #2f3133;border-radius:14px;padding:14px}
+  .volbox{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid #E7EBEE;border-radius:14px;padding:14px}
   .volbox input{flex:1;accent-color:#F46721;height:28px}
   .volbox b{width:40px;text-align:right;font-size:18px}
-  .mutebtn{background:#2f3133;border:0;color:#fff;border-radius:50%;width:46px;height:46px;display:flex;align-items:center;justify-content:center;flex:none}
-  .mutebtn.on{background:#F46721}
-  .opt{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#232526;border:1px solid #2f3133;color:#fff;border-radius:12px;padding:14px;margin-bottom:8px;font-size:15px}
+  .mutebtn{background:#F3F4F6;border:0;color:#121212;border-radius:50%;width:46px;height:46px;display:flex;align-items:center;justify-content:center;flex:none}
+  .mutebtn.on{background:#F46721;color:#fff}
+  .opt{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#fff;border:1px solid #E7EBEE;color:#121212;border-radius:12px;padding:14px;margin-bottom:8px;font-size:15px}
   .opt .dot{width:20px;height:20px;border-radius:50%;border:2px solid #7F8286;flex:none}
-  .opt.sel{border-color:#F46721;background:#33211a} .opt.sel .dot{border-color:#F46721;background:radial-gradient(#F46721 45%,transparent 50%)}
+  .opt.sel{border-color:#F46721;background:#F9F1ED} .opt.sel .dot{border-color:#F46721;background:radial-gradient(#F46721 45%,transparent 50%)}
   .opt small{display:block;opacity:.55;font-size:12px;margin-top:2px}
   .opt:disabled{opacity:.5}
   nav button{min-width:0;font-size:11px}
@@ -369,42 +369,42 @@ const page = (msg, desktop) => `<!doctype html><meta name="viewport" content="wi
   body.fileview main{display:none} body.fileview #files{display:block}
   #files header{display:flex;align-items:center;justify-content:space-between;margin:4px 0 14px}
   #files h2{font-size:22px;margin:0} #files header small{opacity:.6;font-size:13px}
-  .upload{display:flex;flex-direction:column;align-items:center;gap:6px;border:2px dashed #F46721;border-radius:16px;padding:22px;background:#2a1c16;color:#fff;cursor:pointer}
+  .upload{display:flex;flex-direction:column;align-items:center;gap:6px;border:2px dashed #F46721;border-radius:16px;padding:22px;background:#F9F1ED;color:#121212;cursor:pointer}
   .upload input{display:none} .upload small{opacity:.6;font-size:12px}
   .sec{font-size:15px;margin:22px 0 10px;opacity:.9} .sec small{opacity:.55;font-weight:400;font-size:12px}
-  .frow{display:flex;align-items:center;gap:10px;background:#232526;border:1px solid #2f3133;border-radius:12px;padding:10px 12px;margin-bottom:8px}
+  .frow{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #E7EBEE;border-radius:12px;padding:10px 12px;margin-bottom:8px}
   .frow .fi{flex:1;min-width:0} .frow .fn{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .frow .fs{font-size:12px;opacity:.6;margin-top:2px}
   .frow a.dl{background:#315777;color:#fff;border-radius:10px;padding:8px 12px;display:flex;text-decoration:none}
   .frow button.x{background:none;border:0;color:#7F8286;font-size:20px;padding:4px 6px}
-  .bar{height:6px;background:#545556;border-radius:4px;margin-top:6px;overflow:hidden} .bar i{display:block;height:100%;width:0;background:#F46721;transition:width .2s}
+  .bar{height:6px;background:#E7EBEE;border-radius:4px;margin-top:6px;overflow:hidden} .bar i{display:block;height:100%;width:0;background:#F46721;transition:width .2s}
   .frow.done .bar i{background:#406640} .frow.err .bar i{background:#7F8286}
   .empty-s{opacity:.5;font-size:14px;margin:4px 2px}
   #toast{position:fixed;left:16px;right:16px;bottom:96px;background:#406640;color:#fff;padding:12px 16px;border-radius:12px;font-size:15px;text-align:center;overflow-wrap:anywhere;opacity:0;transform:translateY(10px);transition:.25s;pointer-events:none}
   #toast.show{opacity:1;transform:none}
   #clips header{display:flex;align-items:center;justify-content:space-between;margin:4px 0 14px}
   #clips h2{font-size:22px} #clips header small{opacity:.6;font-size:13px}
-  .clip{background:#232526;border:1px solid #2f3133;border-radius:14px;padding:12px 12px 10px;margin-bottom:10px}
+  .clip{background:#fff;border:1px solid #E7EBEE;border-radius:14px;padding:12px 12px 10px;margin-bottom:10px}
   .clip pre{margin:0 0 8px;white-space:pre-wrap;word-break:break-word;font:15px/1.4 'Albert Sans',system-ui,sans-serif;max-height:7.2em;overflow:hidden}
   .clip .meta{display:flex;align-items:center;justify-content:space-between;font-size:12px;opacity:.85}
   .clip .meta span{opacity:.6}
-  .clip button{background:#2f3133;color:#fff;border:0;border-radius:10px;padding:8px 14px;font-size:14px}
-  .clip button.done{background:#406640}
-  .clip pre a{color:#81B5E0;text-decoration:underline;word-break:break-all}
+  .clip button{background:#F3F4F6;color:#121212;border:0;border-radius:10px;padding:8px 14px;font-size:14px}
+  .clip button.done{background:#406640;color:#fff}
+  .clip pre a{color:#315777;text-decoration:underline;word-break:break-all}
   .clip .meta a.open{background:#315777;color:#fff;text-decoration:none;border-radius:10px;padding:8px 14px;font-size:14px;margin-left:auto;margin-right:8px}
   .tag{display:inline-block;font-size:11px;font-weight:600;padding:2px 8px;border-radius:20px;margin-right:6px;opacity:1!important}
   .tag.pc{background:#315777;color:#E6EFF5} .tag.phone{background:#D34624;color:#F9F1ED}
-  .sendbox{background:#232526;border:1px solid #2f3133;border-radius:14px;padding:10px;margin-bottom:16px}
-  .sendbox textarea{width:100%;background:#121212;color:#fff;border:1px solid #545556;border-radius:10px;padding:10px;font:15px 'Albert Sans',system-ui,sans-serif;resize:vertical}
+  .sendbox{background:#fff;border:1px solid #E7EBEE;border-radius:14px;padding:10px;margin-bottom:16px}
+  .sendbox textarea{width:100%;background:#F9F9FA;color:#121212;border:1px solid #E7EBEE;border-radius:10px;padding:10px;font:15px 'Albert Sans',system-ui,sans-serif;resize:vertical}
   .sendrow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px}
   .sendrow small{opacity:.6;font-size:12px}
   .sendrow button{background:#F46721;color:#fff;border:0;border-radius:10px;padding:10px 16px;font-size:15px;font-weight:600;white-space:nowrap}
   .sendrow button:disabled{opacity:.5}
   .empty{opacity:.6;text-align:center;margin-top:30vh}
-  nav button.active{color:#fff}
-  #confirm{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;padding:16px}
+  nav button.active{color:#D34624}
+  #confirm{position:fixed;inset:0;background:rgba(18,18,18,.5);display:none;align-items:center;justify-content:center;padding:16px}
   #confirm.open{display:flex}
-  #confirm .card{background:#232526;border-radius:20px;padding:24px 20px 18px;width:100%;max-width:340px;text-align:center}
+  #confirm .card{background:#fff;border-radius:20px;padding:24px 20px 18px;width:100%;max-width:340px;text-align:center;box-shadow:0 18px 50px rgba(18,18,18,.12)}
   #confirm .ic{width:64px;height:64px;border-radius:50%;background:#F46721;display:flex;align-items:center;justify-content:center;margin:0 auto 14px}
   #confirm h3{margin:0 0 6px;font-size:20px} #confirm p{margin:0 0 20px;opacity:.7;font-size:15px}
   #confirm .row{display:flex;gap:10px} #confirm .row button{flex:1;border:0;border-radius:12px;padding:14px;font-size:16px;color:#fff}
@@ -419,7 +419,7 @@ const page = (msg, desktop) => `<!doctype html><meta name="viewport" content="wi
   body.desktop nav .brand img{width:32px;height:32px}
   body.desktop nav .brand b{font-size:17px;font-weight:700;color:#121212}
   body.desktop nav button{flex:none;flex-direction:row;justify-content:flex-start;align-items:center;
-    gap:12px;border-radius:12px;padding:12px 14px;font-size:14px;text-align:left}
+    gap:12px;border-radius:12px;padding:12px 14px;font-size:14px;text-align:left;color:#484D51}
   body.desktop nav button:hover{background:#F9F1ED;color:#121212}
   body.desktop nav button.active{background:#F9F1ED;color:#D34624}
   body.desktop nav .power{margin-top:auto}
@@ -430,31 +430,6 @@ const page = (msg, desktop) => `<!doctype html><meta name="viewport" content="wi
   body.desktop #sheet{padding-left:236px}
   body.desktop #sheet .box{max-width:460px;margin:0 auto;border-radius:20px}
   body.desktop #toast{left:252px}
-
-  /* ---------- desktop app: light theme (matches the website) ---------- */
-  body.desktop{background:#fff;color:#121212}
-  body.desktop nav{background:#fff}
-  body.desktop nav button{color:#484D51}
-  body.desktop nav button:active{color:#121212}
-  body.desktop .hint,body.desktop .ver,body.desktop .empty,body.desktop .empty-s,
-  body.desktop .frow .fs,body.desktop .sec small,body.desktop .clip .meta span{color:#484D51;opacity:1}
-  body.desktop .acct,body.desktop .phonelink,body.desktop .opt,body.desktop .frow,
-  body.desktop .clip,body.desktop .sendbox,body.desktop .volbox,
-  body.desktop #sheet .box,body.desktop #confirm .card{
-    background:#fff;border-color:#E7EBEE;box-shadow:0 10px 30px rgba(18,18,18,.06)}
-  body.desktop .acct img,body.desktop .acct .ph,body.desktop .mutebtn,
-  body.desktop #sheet button span,body.desktop .outbtn,body.desktop .clip button{background:#F3F4F6}
-  body.desktop .outbtn,body.desktop .mutebtn,body.desktop .opt,body.desktop #sheet button,
-  body.desktop .clip button{color:#121212}
-  body.desktop .opt.sel{background:#F9F1ED;border-color:#F46721}
-  body.desktop .opt .dot{border-color:#7F8286}
-  body.desktop #sheet{background:rgba(18,18,18,.35)}
-  body.desktop #confirm{background:rgba(18,18,18,.45)}
-  body.desktop .sendbox textarea{background:#F9F9FA;color:#121212;border-color:#E7EBEE}
-  body.desktop .upload{background:#F9F1ED;color:#121212}
-  body.desktop .big.stop{background:#fff;color:#545556;border:1px solid #E7EBEE}
-  body.desktop .gbtn{border:1px solid #E7EBEE}
-  body.desktop .clip pre a{color:#315777}
 </style>
 <body class="${desktop ? 'desktop' : ''}">
 <main>
@@ -1120,7 +1095,7 @@ http.createServer((req, res) => {
     res.writeHead(200, { 'Content-Type': 'application/manifest+json' });
     return res.end(JSON.stringify({
       name: 'Akash', short_name: 'Akash', start_url: `/?key=${KEY}`, scope: '/',
-      display: 'standalone', background_color: '#121212', theme_color: '#121212',
+      display: 'standalone', background_color: '#ffffff', theme_color: '#ffffff',
       icons: [{ src: '/icon.png', sizes: '256x256', type: 'image/png', purpose: 'any' }]
     }));
   }
