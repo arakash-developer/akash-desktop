@@ -2,3 +2,8 @@ node_modules/
 dist/
 pairings/
 launcher-hidden.vbs
+android/keystore/
+android/local.properties
+android/.gradle/
+android/app/build/
+android/build/

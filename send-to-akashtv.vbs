@@ -6,6 +6,10 @@ Dim fso, root, keyFile, json, re, m, key, paths, i, http
 Set fso = CreateObject("Scripting.FileSystemObject")
 root = fso.GetParentFolderName(WScript.ScriptFullName)
 keyFile = root & "\pairings\launcher.json"
+' Installed app passes its key file: --keyfile=C:\...\launcher.json
+If WScript.Arguments.Count > 0 Then
+  If Left(WScript.Arguments(0), 10) = "--keyfile=" Then keyFile = Mid(WScript.Arguments(0), 11)
+End If
 
 If Not fso.FileExists(keyFile) Then
   MsgBox "AKASH TV launcher is not set up yet.", vbExclamation, "AKASH TV"
@@ -21,7 +25,7 @@ key = m(0).SubMatches(0)
 
 paths = ""
 For i = 0 To WScript.Arguments.Count - 1
-  paths = paths & WScript.Arguments(i) & vbLf
+  If Left(WScript.Arguments(i), 10) <> "--keyfile=" Then paths = paths & WScript.Arguments(i) & vbLf
 Next
 If paths = "" Then WScript.Quit 0
 

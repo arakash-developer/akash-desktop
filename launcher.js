@@ -9,8 +9,14 @@ const { spawn, execFile } = require('child_process');
 
 const PORT = 8765;
 const ROOT = __dirname;
-const ELECTRON = path.join(ROOT, 'node_modules', 'electron', 'dist', 'electron.exe');
-const CONFIG = path.join(ROOT, 'pairings', 'launcher.json');
+// Inside the installed app, scripts that Windows must run (PowerShell/VBS) live outside the .asar archive
+const UNPACKED = ROOT.replace('app.asar', 'app.asar.unpacked');
+// Where keys, settings and pairing data are kept (installed app passes %APPDATA%\Akash\pairings)
+const DATA = process.env.AKASH_DATA || path.join(ROOT, 'pairings');
+// How to start the TV app: installed app = its own .exe, dev = electron.exe + project folder
+const APP_EXE = process.env.AKASH_EXE || path.join(ROOT, 'node_modules', 'electron', 'dist', 'electron.exe');
+const APP_ARGS = process.env.AKASH_EXE ? [] : [ROOT];
+const CONFIG = path.join(DATA, 'launcher.json');
 
 // Secret key in the link, so others on the Wi-Fi can't control the PC
 function loadKey() {
@@ -21,6 +27,11 @@ function loadKey() {
   return key;
 }
 const KEY = loadKey();
+
+// Filled in by main.js when running inside the installed app (electron-updater)
+let updater = null;
+module.exports.setUpdater = (u) => { updater = u; };
+const updateState = () => (updater ? updater.state() : { status: 'dev', current: null });
 
 let child = null;
 // Running = started by us, or an "AKASH TV" window exists (e.g. opened from the desktop shortcut)
@@ -37,11 +48,11 @@ function startApp() {
   delete env.ELECTRON_RUN_AS_NODE;
   if (isRunning()) {
     // App is already open: a second start makes it jump in front of all windows (then exits)
-    spawn(ELECTRON, [ROOT], { cwd: ROOT, env, detached: true, stdio: 'ignore' }).unref();
+    spawn(APP_EXE, APP_ARGS, { cwd: path.dirname(APP_EXE), env, detached: true, stdio: 'ignore' }).unref();
     console.log('[LAUNCHER] app already running, brought to front');
     return 'AKASH TV brought to front';
   }
-  child = spawn(ELECTRON, [ROOT], { cwd: ROOT, env, detached: true, stdio: 'ignore' });
+  child = spawn(APP_EXE, APP_ARGS, { cwd: path.dirname(APP_EXE), env, detached: true, stdio: 'ignore' });
   child.on('exit', () => { child = null; });
   child.unref();
   console.log('[LAUNCHER] started app');
@@ -179,7 +190,7 @@ let audioProc = null, audioQueue = [], audioBuf = '';
 function audioCmd(cmd) {
   return new Promise((resolve) => {
     if (!audioProc) {
-      audioProc = spawn('powershell', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', path.join(ROOT, 'audio.ps1')], { windowsHide: true });
+      audioProc = spawn('powershell', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', path.join(UNPACKED, 'audio.ps1')], { windowsHide: true });
       audioQueue = [{ resolve: () => {} }]; // first line = "ready"
       audioBuf = '';
       audioProc.stdout.setEncoding('utf8');
@@ -201,7 +212,7 @@ function audioCmd(cmd) {
 }
 
 // ---- Display: which monitor the TV app opens on (saved in pairings/settings.json, read by main.js) ----
-const SETTINGS = path.join(ROOT, 'pairings', 'settings.json');
+const SETTINGS = path.join(DATA, 'settings.json');
 const readSettings = () => { try { return JSON.parse(fs.readFileSync(SETTINGS, 'utf8')); } catch { return {}; } };
 const writeSettings = (s) => fs.writeFileSync(SETTINGS, JSON.stringify(s, null, 2));
 function listDisplays() {
@@ -220,7 +231,7 @@ function listDisplays() {
 }
 
 // ---- "Send to AKASH TV" (right-click on any PC file) -> shows up on the phone ----
-const SHARED_FILE = path.join(ROOT, 'pairings', 'shared.json');
+const SHARED_FILE = path.join(DATA, 'shared.json');
 let shared = [];
 try { shared = JSON.parse(fs.readFileSync(SHARED_FILE, 'utf8')); } catch {}
 const saveShared = () => { try { fs.writeFileSync(SHARED_FILE, JSON.stringify(shared, null, 2)); } catch {} };
@@ -306,6 +317,11 @@ const page = (msg) => `<!doctype html><meta name="viewport" content="width=devic
   #sheet button{display:flex;flex-direction:column;align-items:center;gap:8px;background:none;border:0;color:#fff;font-size:14px;width:30%}
   #sheet button span{width:64px;height:64px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#2a2a2a}
   .big.stop{background:#333;padding:14px 48px;font-size:18px}
+  .upd{display:none;width:100%;max-width:360px;background:#14283f;border:1px solid #1d4f8a;border-radius:14px;padding:12px 14px;font-size:14px;text-align:center}
+  .upd.show{display:block} .upd b{display:block;font-size:15px;margin-bottom:6px}
+  .upd button{background:#1d4f8a;color:#fff;border:0;border-radius:10px;padding:10px 16px;font-size:15px;font-weight:600;margin-top:8px}
+  .upd .bar{margin-top:8px}
+  .ver{opacity:.4;font-size:12px;margin-top:-8px}
   .big.front{display:none} body.running .big.front{display:flex}
   .spin{width:22px;height:22px;border:3px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:r .8s linear infinite}
   @keyframes r{to{transform:rotate(360deg)}}
@@ -381,7 +397,9 @@ const page = (msg) => `<!doctype html><meta name="viewport" content="width=devic
 <main>
   <img src="/icon.png" alt="">
   <h2>AKASH TV</h2>
+  <div class="ver" id="ver"></div>
   <p id="msg"><i></i><span>${msg}</span></p>
+  <div id="upd" class="upd"></div>
   <button class="big front" id="frontbtn" onclick="act('start')">${svg('up', 22)} Bring to front</button>
   <button class="big" id="bigbtn" onclick="act(running ? 'stop' : 'start')"></button>
 </main>
@@ -774,6 +792,30 @@ const page = (msg) => `<!doctype html><meta name="viewport" content="width=devic
 
   if (location.hash === '#clips') showClips(true);
   if (location.hash === '#files') showFiles(true);
+
+  // ---- In-app update (installed app only) ----
+  async function loadUpdate() {
+    try {
+      const u = await api('/update');
+      const el = document.getElementById('upd');
+      document.getElementById('ver').textContent = u.current ? 'Version ' + u.current : '';
+      if (u.status === 'downloading') {
+        el.innerHTML = '<b></b><div class="bar"><i></i></div>';
+        el.querySelector('b').textContent = 'Downloading update ' + u.latest + '... ' + (u.percent || 0) + '%';
+        el.querySelector('.bar i').style.width = (u.percent || 0) + '%';
+        el.classList.add('show');
+      } else if (u.status === 'ready') {
+        el.innerHTML = '<b></b><button onclick="installUpdate(this)">Update now</button>';
+        el.querySelector('b').textContent = 'Update ' + u.latest + ' is ready';
+        el.classList.add('show');
+      } else el.classList.remove('show');
+    } catch {}
+  }
+  async function installUpdate(btn) {
+    btn.disabled = true; btn.textContent = 'Installing...';
+    try { const r = await api('/update/install'); toast(r.msg); } catch { toast('PC not reachable'); }
+  }
+  loadUpdate(); setInterval(loadUpdate, 5000);
   if (location.hash === '#sound' || location.hash === '#display') showPane(location.hash.slice(1));
 
   // ---- Auto-download: files sent from the PC start downloading by themselves while this page is open ----
@@ -850,6 +892,18 @@ http.createServer((req, res) => {
   if (u.pathname === '/files') {
     res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
     return res.end(JSON.stringify({ files: listDownloads(), shared: sharedList() }));
+  }
+  if (u.pathname === '/update') {
+    res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
+    return res.end(JSON.stringify(updateState()));
+  }
+  if (u.pathname === '/update/check' && updater) { updater.check(); res.writeHead(200, { 'Content-Type': 'application/json' }); return res.end(JSON.stringify(updateState())); }
+  if (u.pathname === '/update/install' && updater) {
+    const st = updateState();
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ ok: st.status === 'ready', msg: st.status === 'ready' ? 'Installing update, Akash will restart' : 'No update ready yet' }));
+    if (st.status === 'ready') setTimeout(() => updater.install(), 1500);
+    return;
   }
   const sendJSON = (o) => { res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }); res.end(JSON.stringify(o)); };
   if (u.pathname === '/audio') {
@@ -947,4 +1001,4 @@ http.createServer((req, res) => {
     .filter((i) => i && i.family === 'IPv4' && !i.internal).map((i) => i.address);
   console.log('AKASH TV launcher ready. Open on your phone (same Wi-Fi):');
   for (const ip of ips) console.log(`  http://${ip}:${PORT}/?key=${KEY}`);
-});
+}).on('error', (e) => console.log('[LAUNCHER] could not listen on port ' + PORT + ':', e.code));

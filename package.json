@@ -1,17 +1,18 @@
 {
-  "name": "akash-tv",
-  "productName": "AKASH TV",
+  "name": "akash",
+  "productName": "Akash",
   "version": "1.0.0",
-  "description": "Turn a PC into a YouTube TV screen you control from your phone",
+  "description": "Akash: YouTube TV for your PC, controlled from your phone",
   "main": "main.js",
   "scripts": {
     "start": "electron .",
-    "dist": "electron-builder",
+    "dist": "electron-builder --win --publish never",
     "icon": "electron scripts/make-icon.js",
     "shortcut": "powershell -ExecutionPolicy Bypass -File create-shortcut.ps1",
     "launcher": "node launcher.js",
     "launcher-boot": "powershell -ExecutionPolicy Bypass -File start-launcher-on-boot.ps1",
-    "launcher-link": "node -e \"const k=require('./pairings/launcher.json').key,os=require('os');Object.values(os.networkInterfaces()).flat().filter(i=>i.family==='IPv4'&&!i.internal).forEach(i=>console.log('http://'+i.address+':8765/?key='+k))\""
+    "launcher-link": "node -e \"const k=require('./pairings/launcher.json').key,os=require('os');Object.values(os.networkInterfaces()).flat().filter(i=>i.family==='IPv4'&&!i.internal).forEach(i=>console.log('http://'+i.address+':8765/?key='+k))\"",
+    "release": "powershell -NoProfile -ExecutionPolicy Bypass -File release-desktop.ps1"
   },
   "devDependencies": {
     "electron": "^33.0.0",
@@ -19,16 +20,56 @@
   },
   "build": {
     "appId": "com.akash.akashtv",
+    "productName": "Akash",
     "icon": "assets/icon.png",
-    "productName": "AKASH TV",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "launcher.js",
+      "launcher-main.js",
+      "user-agents.json",
+      "audio.ps1",
+      "send-to-akashtv.vbs",
+      "assets/**/*",
+      "package.json"
+    ],
+    "asarUnpack": [
+      "audio.ps1",
+      "send-to-akashtv.vbs",
+      "assets/icon.ico"
+    ],
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "arakash-developer",
+        "repo": "akashtv-app-host",
+        "releaseType": "release"
+      }
+    ],
     "win": {
-      "target": "nsis"
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "Akash-Setup-${version}.${ext}"
     },
-    "linux": {
-      "target": "AppImage"
-    },
-    "mac": {
-      "target": "dmg"
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "runAfterFinish": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Akash"
     }
-  }
+  },
+  "dependencies": {
+    "electron-updater": "^6.3.9"
+  },
+  "author": "Atiqur Rahman Akash"
 }

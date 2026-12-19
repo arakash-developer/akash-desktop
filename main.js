@@ -2,10 +2,31 @@ const { app, BrowserWindow, globalShortcut, net, session, screen } = require('el
 const fs = require('fs');
 const path = require('path');
 
-// Phone pairing, login and settings live in the "pairings" folder next to the app
-// (dev: project folder; installed: folder of the .exe), so they survive renames / rebuilds
-const APP_DIR = app.isPackaged ? path.dirname(process.execPath) : __dirname;
-app.setPath('userData', path.join(APP_DIR, 'pairings'));
+// Phone pairing, login and settings live in a "pairings" folder:
+// dev = the project folder, installed app = %APPDATA%\Akash\pairings (kept across updates)
+const DATA_DIR = app.isPackaged ? path.join(app.getPath('appData'), 'Akash', 'pairings') : path.join(__dirname, 'pairings');
+const LAUNCHER_MODE = process.argv.includes('--launcher');
+
+if (LAUNCHER_MODE) {
+  // Background phone-control server + tray + updates (installed app only; dev uses "node launcher.js")
+  app.setPath('userData', DATA_DIR + '-launcher');
+  require('./launcher-main.js')(DATA_DIR);
+  return; // eslint-disable-line no-unreachable -- CommonJS: stop here, the TV window code below is not used
+}
+
+app.setPath('userData', DATA_DIR);
+
+if (app.isPackaged) {
+  // Make sure the phone-control launcher is running (it ignores the start if it already is)
+  require('child_process').spawn(process.execPath, ['--launcher'], { detached: true, stdio: 'ignore' }).unref();
+  // Right after an update the app restarts by itself: only show the TV if it was open before
+  const flag = path.join(DATA_DIR, 'post-update.json');
+  try {
+    const f = JSON.parse(fs.readFileSync(flag, 'utf8'));
+    fs.rmSync(flag, { force: true });
+    if (!f.tvWasRunning && Date.now() - f.at < 10 * 60 * 1000) { app.quit(); return; }
+  } catch {}
+}
 
 const TV_URL = 'https://www.youtube.com/tv';
 
