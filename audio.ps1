@@ -136,7 +136,8 @@ while ($null -ne ($line = [Console]::In.ReadLine())) {
   try {
     switch ($cmd) {
       'set'    { [AkashAudio.Audio]::SetDefault($arg) }
-      'setvol' { [AkashAudio.Audio]::SetVolume([float]$arg / 100) }
+      'setvol'    { [AkashAudio.Audio]::SetVolume([float]$arg / 100) }
+      'adjustvol' { $cur = [AkashAudio.Audio]::GetVolume(); [AkashAudio.Audio]::SetVolume($cur + [float]$arg / 100) }
       'mute'   { [AkashAudio.Audio]::SetMute($arg -eq '1') }
     }
     $out = State

@@ -1170,6 +1170,7 @@ http.createServer((req, res) => {
     let cmd = 'vol';
     if (a.has('device')) cmd = 'set ' + a.get('device').replace(/[^A-Za-z0-9{}.-]/g, '');
     else if (a.has('volume')) cmd = 'setvol ' + Math.max(0, Math.min(100, parseInt(a.get('volume'), 10) || 0));
+    else if (a.has('adjust')) cmd = 'adjustvol ' + Math.max(-100, Math.min(100, parseInt(a.get('adjust'), 10) || 0));
     else if (a.has('mute')) cmd = 'mute ' + (a.get('mute') === '1' ? 1 : 0);
     audioCmd(cmd).then(sendJSON);
     return;
