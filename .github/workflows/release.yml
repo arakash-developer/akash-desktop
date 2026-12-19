@@ -1,0 +1,28 @@
+# Every push to main builds Akash for Windows and publishes a new version on akash-app-host.
+# Installed desktop apps see it and show the Update button.
+name: Release desktop
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['**.md', 'brand/**', '.gitignore']
+  workflow_dispatch:
+concurrency: release-desktop
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20, cache: npm }
+      - name: Next version (last desktop release + 1)
+        shell: bash
+        env: { GH_TOKEN: '${{ secrets.RELEASE_TOKEN }}' }
+        run: |
+          last=$(gh release list -R arakash-developer/akash-app-host --limit 100 --json tagName --jq '[.[].tagName | select(test("^v[0-9]+\\.[0-9]+\\.[0-9]+$")) | ltrimstr("v")] | sort_by(split(".") | map(tonumber)) | last // "1.0.0"')
+          IFS=. read -r a b c <<< "$last"; v="$a.$b.$((c+1))"
+          echo "Last $last -> new $v"; echo "VERSION=$v" >> $GITHUB_ENV
+      - run: npm ci
+      - run: npm version ${{ env.VERSION }} --no-git-tag-version --allow-same-version
+      - name: Build and publish
+        run: npx electron-builder --win --publish always
+        env: { GH_TOKEN: '${{ secrets.RELEASE_TOKEN }}' }
