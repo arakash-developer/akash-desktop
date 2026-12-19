@@ -28,11 +28,11 @@ module.exports = function runLauncher(DATA_DIR, opts = {}) {
     let key = '';
     try { key = JSON.parse(fs.readFileSync(keyFile, 'utf8')).key; } catch {}
     dash = new BrowserWindow({
-      width: 980, height: 660, minWidth: 760, minHeight: 540, title: 'Akash', backgroundColor: '#121212',
+      width: 980, height: 660, minWidth: 760, minHeight: 540, title: 'Akash Desktop', backgroundColor: '#ffffff',
       icon: path.join(__dirname, 'assets', 'icon.png'), autoHideMenuBar: true, show: false
     });
     dash.setMenuBarVisibility(false);
-    dash.on('page-title-updated', (e) => e.preventDefault()); // keep "Akash" (the TV window is "AKASH TV")
+    dash.on('page-title-updated', (e) => e.preventDefault()); // keep "Akash Desktop" (the TV window is "AKASH TV")
     dash.webContents.setWindowOpenHandler(({ url }) => { shell.openExternal(url); return { action: 'deny' }; });
     dash.once('ready-to-show', () => dash.show());
     dash.on('closed', () => { dash = null; });

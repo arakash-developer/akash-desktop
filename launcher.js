@@ -7,7 +7,7 @@ const path = require('path');
 const crypto = require('crypto');
 const { spawn, execFile } = require('child_process');
 
-const PORT = 8765;
+const PORT = Number(process.env.AKASH_PORT) || 8765;
 const ROOT = __dirname;
 // Inside the installed app, scripts that Windows must run (PowerShell/VBS) live outside the .asar archive
 const UNPACKED = ROOT.replace('app.asar', 'app.asar.unpacked');
@@ -301,7 +301,7 @@ const ICONS = {
 const svg = (n, size = 26) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="currentColor">${ICONS[n]}</svg>`;
 
 const page = (msg, desktop) => `<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Akash</title>
+<title>${desktop ? 'Akash Desktop' : 'Akash'}</title>
 <link rel="icon" href="/icon.png"><link rel="apple-touch-icon" href="/icon.png">
 <link rel="manifest" href="/manifest.json?key=${KEY}"><meta name="theme-color" content="#121212"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;500;600;700&display=swap">
 <style>
@@ -410,23 +410,49 @@ const page = (msg, desktop) => `<!doctype html><meta name="viewport" content="wi
   nav .brand{display:none}
 
   /* ---------- desktop app (left sidebar, content on the right) ---------- */
-  body.desktop nav{position:fixed;left:0;top:0;bottom:0;right:auto;width:108px;height:auto;
-    flex-direction:column;justify-content:flex-start;align-items:stretch;gap:6px;
-    padding:22px 10px;border-top:0;border-right:1px solid #2f3133}
-  body.desktop nav .brand{display:flex;flex-direction:column;align-items:center;gap:6px;margin-bottom:18px}
-  body.desktop nav .brand img{width:36px;height:36px}
-  body.desktop nav .brand b{font-size:13px;font-weight:600;color:#fff}
-  body.desktop nav button{flex:none;border-radius:12px;padding:12px 4px}
-  body.desktop nav button:hover{background:#2a2c2e;color:#fff}
-  body.desktop nav button.active{background:#33211a;color:#F28761}
+  body.desktop nav{position:fixed;left:0;top:0;bottom:0;right:auto;width:236px;height:auto;
+    flex-direction:column;justify-content:flex-start;align-items:stretch;gap:2px;
+    padding:22px 14px;border-top:0;border-right:1px solid #E7EBEE}
+  body.desktop nav .brand{display:flex;flex-direction:row;align-items:center;gap:10px;margin:0 6px 22px}
+  body.desktop nav .brand img{width:32px;height:32px}
+  body.desktop nav .brand b{font-size:17px;font-weight:700;color:#121212}
+  body.desktop nav button{flex:none;flex-direction:row;justify-content:flex-start;align-items:center;
+    gap:12px;border-radius:12px;padding:12px 14px;font-size:14px;text-align:left}
+  body.desktop nav button:hover{background:#F9F1ED;color:#121212}
+  body.desktop nav button.active{background:#F9F1ED;color:#D34624}
   body.desktop nav .power{margin-top:auto}
   body.desktop main,body.desktop .pane,body.desktop #clips,body.desktop #files{
-    margin-left:108px;padding:40px 40px 40px;min-height:100vh;box-sizing:border-box}
+    margin-left:236px;padding:40px 40px 40px;min-height:100vh;box-sizing:border-box}
   body.desktop main{justify-content:center;align-items:center}
   body.desktop .pane,body.desktop #clips,body.desktop #files{max-width:720px}
-  body.desktop #sheet{padding-left:108px}
+  body.desktop #sheet{padding-left:236px}
   body.desktop #sheet .box{max-width:460px;margin:0 auto;border-radius:20px}
-  body.desktop #toast{left:124px}
+  body.desktop #toast{left:252px}
+
+  /* ---------- desktop app: light theme (matches the website) ---------- */
+  body.desktop{background:#fff;color:#121212}
+  body.desktop nav{background:#fff}
+  body.desktop nav button{color:#484D51}
+  body.desktop nav button:active{color:#121212}
+  body.desktop .hint,body.desktop .ver,body.desktop .empty,body.desktop .empty-s,
+  body.desktop .frow .fs,body.desktop .sec small,body.desktop .clip .meta span{color:#484D51;opacity:1}
+  body.desktop .acct,body.desktop .phonelink,body.desktop .opt,body.desktop .frow,
+  body.desktop .clip,body.desktop .sendbox,body.desktop .volbox,
+  body.desktop #sheet .box,body.desktop #confirm .card{
+    background:#fff;border-color:#E7EBEE;box-shadow:0 10px 30px rgba(18,18,18,.06)}
+  body.desktop .acct img,body.desktop .acct .ph,body.desktop .mutebtn,
+  body.desktop #sheet button span,body.desktop .outbtn,body.desktop .clip button{background:#F3F4F6}
+  body.desktop .outbtn,body.desktop .mutebtn,body.desktop .opt,body.desktop #sheet button,
+  body.desktop .clip button{color:#121212}
+  body.desktop .opt.sel{background:#F9F1ED;border-color:#F46721}
+  body.desktop .opt .dot{border-color:#7F8286}
+  body.desktop #sheet{background:rgba(18,18,18,.35)}
+  body.desktop #confirm{background:rgba(18,18,18,.45)}
+  body.desktop .sendbox textarea{background:#F9F9FA;color:#121212;border-color:#E7EBEE}
+  body.desktop .upload{background:#F9F1ED;color:#121212}
+  body.desktop .big.stop{background:#fff;color:#545556;border:1px solid #E7EBEE}
+  body.desktop .gbtn{border:1px solid #E7EBEE}
+  body.desktop .clip pre a{color:#315777}
 </style>
 <body class="${desktop ? 'desktop' : ''}">
 <main>
