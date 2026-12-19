@@ -100,7 +100,7 @@ module.exports = function runLauncher(DATA_DIR, opts = {}) {
     reg(['add', base + '\\command', '/ve', '/d', cmd, '/f']);
   }
 
-  // ---- In-app update from GitHub Releases (arakash-developer/akashtv-app-host) ----
+  // ---- In-app update from GitHub Releases (arakash-developer/akash-app-host) ----
   function makeUpdater() {
     let state = { status: 'idle', current: app.getVersion(), latest: null, percent: 0, error: null };
     const set = (s) => { state = { ...state, ...s }; if (tray) tray.setToolTip('Akash ' + app.getVersion() + (state.status === 'ready' ? ' (update ready)' : '')); };
