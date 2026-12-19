@@ -32,12 +32,14 @@
       "google-oauth.json",
       "user-agents.json",
       "audio.ps1",
+      "input.ps1",
       "send-to-akashtv.vbs",
       "assets/**/*",
       "package.json"
     ],
     "asarUnpack": [
       "audio.ps1",
+      "input.ps1",
       "send-to-akashtv.vbs",
       "assets/icon.ico"
     ],

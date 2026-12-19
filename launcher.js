@@ -213,6 +213,32 @@ function audioCmd(cmd) {
   });
 }
 
+// ---- Input: mouse + keyboard (via input.ps1, kept running for fast replies) ----
+let inputProc = null, inputQueue = [], inputBuf = '';
+function inputCmd(cmd) {
+  return new Promise((resolve) => {
+    if (!inputProc) {
+      inputProc = spawn('powershell', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', path.join(UNPACKED, 'input.ps1')], { windowsHide: true });
+      inputQueue = [{ resolve: () => {} }]; // first line = "ready"
+      inputBuf = '';
+      inputProc.stdout.setEncoding('utf8');
+      inputProc.stdout.on('data', (d) => {
+        inputBuf += d;
+        const lines = inputBuf.split(String.fromCharCode(10)); inputBuf = lines.pop();
+        for (const l of lines) {
+          if (!l.trim()) continue;
+          const job = inputQueue.shift();
+          let r; try { r = JSON.parse(l); } catch { r = { ok: false, error: 'bad reply' }; }
+          if (job) job.resolve(r);
+        }
+      });
+      inputProc.on('exit', () => { inputProc = null; inputQueue.splice(0).forEach((j) => j.resolve({ ok: false, error: 'input helper stopped' })); });
+    }
+    inputQueue.push({ resolve });
+    inputProc.stdin.write(cmd + String.fromCharCode(10), 'utf8');
+  });
+}
+
 // ---- Display: which monitor the TV app opens on (saved in pairings/settings.json, read by main.js) ----
 const SETTINGS = path.join(DATA, 'settings.json');
 const readSettings = () => { try { return JSON.parse(fs.readFileSync(SETTINGS, 'utf8')); } catch { return {}; } };
@@ -298,7 +324,8 @@ const ICONS = {
   up:      '<path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/>',
   down:    '<path d="M12 5v14M5.5 12.5 12 19l6.5-6.5"/>',
   play:    '<path d="M7 4.5 19 12 7 19.5Z" fill="currentColor" stroke="none"/>',
-  stop:    '<rect x="5.5" y="5.5" width="13" height="13" rx="3" fill="currentColor" stroke="none"/>'
+  stop:    '<rect x="5.5" y="5.5" width="13" height="13" rx="3" fill="currentColor" stroke="none"/>',
+  remote:  '<path d="M6 3 17.5 11.3l-5.3 1.2L9.8 19 6 3Z"/>'
 };
 const svg = (n, size = 26) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICONS[n]}</svg>`;
 
@@ -339,8 +366,17 @@ const page = (msg, desktop) => `<!doctype html><meta name="viewport" content="wi
   #clips{display:none;padding:16px 16px 110px;max-width:640px;margin:0 auto}
   body.clipview main{display:none} body.clipview #clips{display:block}
   .pane{display:none;padding:16px 16px 110px;max-width:640px;margin:0 auto}
-  body.view-sound main,body.view-display main,body.view-account main{display:none}
-  body.view-sound #sound,body.view-display #display,body.view-account #account{display:block}
+  body.view-sound main,body.view-display main,body.view-account main,body.view-remote main{display:none}
+  body.view-sound #sound,body.view-display #display,body.view-account #account,body.view-remote #remote{display:block}
+  .trackpad{width:100%;height:220px;background:#F3F4F6;border:1px solid #E7EBEE;border-radius:16px;display:flex;align-items:center;justify-content:center;color:#7F8286;font-size:13px;touch-action:none;user-select:none}
+  .tpbtns{display:grid;grid-template-columns:1fr 1fr auto auto;gap:8px;margin-top:10px}
+  .tpbtns button{background:#fff;border:1px solid #E7EBEE;border-radius:12px;padding:14px 10px;font-size:15px;color:#121212;display:flex;align-items:center;justify-content:center}
+  .tpbtns button:active{background:#F3F4F6}
+  .kbdbox{margin-top:18px}
+  .kbdbox textarea{width:100%;background:#F9F9FA;color:#121212;border:1px solid #E7EBEE;border-radius:12px;padding:12px;font:16px 'Albert Sans',system-ui,sans-serif;resize:none}
+  .kbdkeys{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+  .kbdkeys button{background:#F3F4F6;border:0;border-radius:10px;padding:12px 0;font-size:15px;color:#121212}
+  .kbdkeys button:active{background:#E7EBEE}
   .acct{background:#fff;border:1px solid #E7EBEE;border-radius:14px;padding:18px;display:flex;align-items:center;gap:14px;box-shadow:0 10px 30px rgba(18,18,18,.06)}
   .acct img,.acct .ph{width:52px;height:52px;border-radius:50%;background:#F3F4F6;flex:none}
   .acct .ph{display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:600;color:#F28761}
@@ -465,6 +501,30 @@ const page = (msg, desktop) => `<!doctype html><meta name="viewport" content="wi
   <p class="hint">AKASH TV opens on the selected screen. If it is running, it moves there right away.</p>
   <div id="disp-list"><p class="empty-s">Loading...</p></div>
 </section>
+<section id="remote" class="pane">
+  <header><h2>Remote</h2></header>
+  <p class="hint">Drag the pad to move the PC mouse, tap to click.</p>
+  <div id="trackpad" class="trackpad" onpointerdown="tpDown(event)" onpointermove="tpMove(event)" onpointerup="tpUp(event)" onpointercancel="tpUp(event)"><span>Drag to move &bull; Tap to click</span></div>
+  <div class="tpbtns">
+    <button onclick="tapClick('left')">Left click</button>
+    <button onclick="tapClick('right')">Right click</button>
+    <button onclick="sendScroll(-120)">${svg('up', 18)}</button>
+    <button onclick="sendScroll(120)">${svg('down', 18)}</button>
+  </div>
+  <div class="kbdbox">
+    <textarea id="kbd-input" rows="2" placeholder="Tap here to type on the PC" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false"></textarea>
+  </div>
+  <div class="kbdkeys">
+    <button onclick="sendKey('esc')">Esc</button>
+    <button onclick="sendKey('tab')">Tab</button>
+    <button onclick="sendKey('left')">&larr;</button>
+    <button onclick="sendKey('up')">&uarr;</button>
+    <button onclick="sendKey('down')">&darr;</button>
+    <button onclick="sendKey('right')">&rarr;</button>
+    <button onclick="sendKey('backspace')">&#9003;</button>
+    <button onclick="sendKey('enter')">Enter</button>
+  </div>
+</section>
 <section id="account" class="pane">
   <header><h2>Account</h2><small id="account-upd"></small></header>
   <div id="account-box"><p class="empty-s">Loading...</p></div>
@@ -494,6 +554,7 @@ const page = (msg, desktop) => `<!doctype html><meta name="viewport" content="wi
   <button id="nav-home" class="active" onclick="goHome()">${svg('home')}Home</button>
   <button id="nav-clip" onclick="showClips(true)">${svg('clip')}Clipboard</button>
   <button id="nav-files" onclick="showFiles(true)">${svg('file')}Files</button>
+  <button id="nav-remote" onclick="showPane('remote')">${svg('remote')}Remote</button>
   <button id="nav-sound" onclick="showPane('sound')">${svg('sound')}Sound</button>
   <button id="nav-display" onclick="showPane('display')">${svg('display')}Display</button>
   <button id="nav-account" onclick="showPane('account')">${svg('account')}Account</button>
@@ -666,7 +727,7 @@ const page = (msg, desktop) => `<!doctype html><meta name="viewport" content="wi
     document.body.classList.remove('view-' + pane);
     document.getElementById('nav-' + pane).classList.remove('active');
     clearInterval(paneTimer); pane = null;
-    if (location.hash === '#sound' || location.hash === '#display') history.replaceState(null, '', location.pathname + location.search);
+    if (['#sound', '#display', '#remote'].includes(location.hash)) history.replaceState(null, '', location.pathname + location.search);
   }
   function showPane(name) {
     if (document.body.classList.contains('clipview')) showClips(false);
@@ -677,6 +738,7 @@ const page = (msg, desktop) => `<!doctype html><meta name="viewport" content="wi
     document.getElementById('nav-' + name).classList.add('active');
     document.getElementById('nav-home').classList.remove('active');
     history.replaceState(null, '', '#' + name);
+    if (name === 'remote') return; // event-driven (trackpad/keyboard), no polling needed
     const load = name === 'sound' ? loadSound : name === 'display' ? loadDisplays : loadAccount;
     load(); paneTimer = setInterval(load, name === 'sound' ? 3000 : name === 'display' ? 6000 : 2500);
   }
@@ -735,6 +797,56 @@ const page = (msg, desktop) => `<!doctype html><meta name="viewport" content="wi
       el.appendChild(b);
     });
   }
+
+  // ---- Remote: trackpad (mouse) + keyboard ----
+  let tpId = null, tpLastX = 0, tpLastY = 0, tpMoved = false, tpDx = 0, tpDy = 0, tpFlush = null;
+  function flushMove() {
+    if (!tpDx && !tpDy) return;
+    const dx = tpDx, dy = tpDy; tpDx = 0; tpDy = 0;
+    fetch('/input/move?key=' + KEY + '&dx=' + dx + '&dy=' + dy).catch(() => {});
+  }
+  function tpDown(e) {
+    if (tpId !== null) return;
+    tpId = e.pointerId; tpLastX = e.clientX; tpLastY = e.clientY; tpMoved = false;
+    try { e.target.setPointerCapture(tpId); } catch {}
+  }
+  function tpMove(e) {
+    if (e.pointerId !== tpId) return;
+    const dx = e.clientX - tpLastX, dy = e.clientY - tpLastY;
+    tpLastX = e.clientX; tpLastY = e.clientY;
+    if (Math.abs(dx) > 1 || Math.abs(dy) > 1) tpMoved = true;
+    tpDx += dx * 1.4; tpDy += dy * 1.4;
+    if (!tpFlush) tpFlush = setTimeout(() => { tpFlush = null; flushMove(); }, 16);
+  }
+  function tpUp(e) {
+    if (e.pointerId !== tpId) return;
+    tpId = null;
+    if (!tpMoved) tapClick('left');
+  }
+  function tapClick(btn) { fetch('/input/click?key=' + KEY + '&button=' + btn).catch(() => {}); }
+  function sendScroll(amount) { fetch('/input/scroll?key=' + KEY + '&amount=' + amount).catch(() => {}); }
+  function sendKey(name) { fetch('/input/key?key=' + KEY + '&name=' + name).catch(() => {}); }
+
+  // Diff the textarea against its last value: appended text is typed, removed text becomes backspaces
+  let kbdLast = '';
+  function kbdDiff() {
+    const ta = document.getElementById('kbd-input');
+    const v = ta.value;
+    if (v === kbdLast) return;
+    let p = 0;
+    while (p < v.length && p < kbdLast.length && v[p] === kbdLast[p]) p++;
+    const delCount = kbdLast.length - p, added = v.slice(p);
+    kbdLast = v;
+    (async () => {
+      for (let i = 0; i < delCount; i++) await sendKey('backspace');
+      if (added) {
+        const b64 = btoa(unescape(encodeURIComponent(added)));
+        await fetch('/input/text?key=' + KEY, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: b64 });
+      }
+    })();
+    if (v.length > 2000) { ta.value = ''; kbdLast = ''; } // keep the box from growing forever
+  }
+  document.getElementById('kbd-input').addEventListener('input', kbdDiff);
 
   // ---- Account (Google sign-in) ----
   const GICON = '<svg width="18" height="18" viewBox="0 0 48 48"><path fill="#4285F4" d="M45.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h11.8c-.5 2.7-2 5-4.3 6.6v5.5h7C42.5 37 45.1 31.3 45.1 24.5z"/><path fill="#34A853" d="M24 46c5.9 0 10.8-2 14.4-5.3l-7-5.5c-2 1.3-4.5 2.1-7.4 2.1-5.7 0-10.5-3.8-12.2-9H4.5v5.7C8.1 41 15.4 46 24 46z"/><path fill="#FBBC05" d="M11.8 28.3c-.4-1.3-.7-2.7-.7-4.3s.3-3 .7-4.3v-5.7H4.5A22 22 0 0 0 2 24c0 3.6.9 7 2.5 10l7.3-5.7z"/><path fill="#EA4335" d="M24 10.8c3.2 0 6.1 1.1 8.4 3.3l6.2-6.2C34.8 4.3 29.9 2 24 2 15.4 2 8.1 7 4.5 14.3l7.3 5.7c1.7-5.2 6.5-9.2 12.2-9.2z"/></svg>';
@@ -947,7 +1059,7 @@ const page = (msg, desktop) => `<!doctype html><meta name="viewport" content="wi
     try { const r = await api('/update/install'); toast(r.msg); } catch { toast('PC not reachable'); }
   }
   loadUpdate(); setInterval(loadUpdate, 5000);
-  if (location.hash === '#sound' || location.hash === '#display') showPane(location.hash.slice(1));
+  if (['#sound', '#display', '#remote'].includes(location.hash)) showPane(location.hash.slice(1));
 
   // ---- Auto-download: files sent from the PC start downloading by themselves while this page is open ----
   let seen = null;
@@ -1060,6 +1172,34 @@ http.createServer((req, res) => {
     else if (a.has('volume')) cmd = 'setvol ' + Math.max(0, Math.min(100, parseInt(a.get('volume'), 10) || 0));
     else if (a.has('mute')) cmd = 'mute ' + (a.get('mute') === '1' ? 1 : 0);
     audioCmd(cmd).then(sendJSON);
+    return;
+  }
+  if (u.pathname === '/input/move') {
+    const dx = Math.round(parseFloat(u.searchParams.get('dx')) || 0);
+    const dy = Math.round(parseFloat(u.searchParams.get('dy')) || 0);
+    inputCmd('move ' + dx + ' ' + dy).then(sendJSON);
+    return;
+  }
+  if (u.pathname === '/input/click') {
+    const btn = ['left', 'right', 'middle'].includes(u.searchParams.get('button')) ? u.searchParams.get('button') : 'left';
+    inputCmd('click ' + btn).then(sendJSON);
+    return;
+  }
+  if (u.pathname === '/input/scroll') {
+    const amt = Math.max(-2000, Math.min(2000, parseInt(u.searchParams.get('amount'), 10) || 0));
+    inputCmd('scroll ' + amt).then(sendJSON);
+    return;
+  }
+  if (u.pathname === '/input/key') {
+    const name = (u.searchParams.get('name') || '').replace(/[^a-z]/g, '');
+    inputCmd('key ' + name).then(sendJSON);
+    return;
+  }
+  if (u.pathname === '/input/text' && req.method === 'POST') {
+    let body = '';
+    req.setEncoding('utf8');
+    req.on('data', (c) => { body += c; if (body.length > 20000) req.destroy(); });
+    req.on('end', () => { inputCmd('text ' + body.trim()).then(sendJSON); });
     return;
   }
   if (u.pathname === '/displays') {
