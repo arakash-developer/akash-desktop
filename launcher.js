@@ -1110,9 +1110,19 @@ http.createServer((req, res) => {
 // ---- Auto-discovery: a phone signed into the same Google account finds this PC without
 // anyone pasting a link. While someone is signed in here, keep the pairing relay (akash
 // website) updated with our current LAN link so the phone can look it up by email.
+// Skip virtual adapters (VMware/VirtualBox/Hyper-V/Tailscale/...): a phone on the real
+// Wi-Fi can't reach those, so picking one by accident would make auto-connect fail silently.
+const NOT_REAL_LAN = /vmware|virtualbox|vbox|hyper-v|vethernet|virtual|loopback|tailscale|zerotier|docker|wsl/i;
+function lanIp() {
+  const real = [];
+  for (const [name, addrs] of Object.entries(os.networkInterfaces())) {
+    if (NOT_REAL_LAN.test(name)) continue;
+    for (const a of addrs || []) if (a.family === 'IPv4' && !a.internal) real.push(a.address);
+  }
+  return real[0] || null;
+}
 function pushConnection() {
-  const ip = Object.values(os.networkInterfaces()).flat()
-    .find((i) => i && i.family === 'IPv4' && !i.internal)?.address;
+  const ip = lanIp();
   if (ip) googleAuth.pushConnection(`http://${ip}:${PORT}/?key=${KEY}`);
 }
 setTimeout(pushConnection, 2000);
