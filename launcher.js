@@ -869,10 +869,12 @@ const page = (msg, desktop) => `<!doctype html><meta name="viewport" content="wi
     const box = document.getElementById('account-box');
     if (IS_PHONE_APP) {
       const linked = r.phone && r.pc && r.phone.email === r.pc.email;
+      const appVer = window.AkashNative.version ? window.AkashNative.version() : '?';
       box.innerHTML = (r.phone ? acctRow(r.phone, 'phoneSignOut()') :
         '<button class="gbtn" onclick="phoneSignIn()">' + GICON + ' Sign in with Google</button>') +
         '<div class="phonelink">PC: <b class="' + (linked ? '' : 'off') + '">' +
-        (linked ? 'Connected (' + r.pc.email + ')' : r.pc ? 'Different Google account on the PC' : 'PC has no Google account signed in') + '</b></div>';
+        (linked ? 'Connected (' + r.pc.email + ')' : r.pc ? 'Different Google account on the PC' : 'PC has no Google account signed in') + '</b></div>' +
+        '<button class="outbtn" id="app-upd-btn" style="width:100%;margin-top:10px" onclick="checkAppUpdate(this)">Akash app ' + appVer + ' &middot; Check for updates</button>';
       return;
     }
     box.innerHTML = r.pc ? acctRow(r.pc, 'googleLogout()') :
@@ -897,6 +899,12 @@ const page = (msg, desktop) => `<!doctype html><meta name="viewport" content="wi
     setTimeout(loadAccount, 1000);
   }
   async function googleLogout() { try { await api('/account/logout'); } catch {} loadAccount(); }
+  function checkAppUpdate(btn) {
+    if (!window.AkashNative || !AkashNative.checkUpdate) return;
+    btn.disabled = true; btn.textContent = 'Checking...';
+    AkashNative.checkUpdate();
+    setTimeout(() => { btn.disabled = false; loadAccount(); }, 2500);
+  }
   function phoneSignIn() { if (window.AkashNative) AkashNative.googleSignIn(); }
   function phoneSignOut() { if (window.AkashNative) AkashNative.googleSignOut(); setTimeout(loadAccount, 300); }
   // The Android app calls this once it has a Google ID token (or null after sign-out)
