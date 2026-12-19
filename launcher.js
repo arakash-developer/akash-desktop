@@ -15,7 +15,7 @@ const UNPACKED = ROOT.replace('app.asar', 'app.asar.unpacked');
 const DATA = process.env.AKASH_DATA || path.join(ROOT, 'pairings');
 // How to start the TV app: installed app = its own .exe, dev = electron.exe + project folder
 const APP_EXE = process.env.AKASH_EXE || path.join(ROOT, 'node_modules', 'electron', 'dist', 'electron.exe');
-const APP_ARGS = process.env.AKASH_EXE ? [] : [ROOT];
+const APP_ARGS = process.env.AKASH_EXE ? ['--tv'] : [ROOT];
 const CONFIG = path.join(DATA, 'launcher.json');
 
 // Secret key in the link, so others on the Wi-Fi can't control the PC
@@ -39,10 +39,11 @@ const isRunning = () => {
   if (child && child.exitCode === null && !child.killed) return true;
   try {
     const out = require('child_process').execFileSync('tasklist', ['/FI', 'WINDOWTITLE eq AKASH TV', '/NH'], { windowsHide: true, encoding: 'utf8' });
-    return /electron\.exe/i.test(out);
+    return /\.exe/i.test(out);
   } catch { return false; }
 };
 
+module.exports.startApp = () => startApp();
 function startApp() {
   const env = { ...process.env };
   delete env.ELECTRON_RUN_AS_NODE;

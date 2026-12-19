@@ -1,13 +1,44 @@
 // Installed app, "launcher" mode (Akash.exe --launcher): runs in the background with a tray icon,
 // serves the phone page, starts the TV window on demand and keeps the app up to date.
-const { app, Tray, Menu, clipboard, shell } = require('electron');
+const { app, Tray, Menu, clipboard, shell, BrowserWindow } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const os = require('os');
 const { execFile, execFileSync, spawn } = require('child_process');
 
-module.exports = function runLauncher(DATA_DIR) {
+module.exports = function runLauncher(DATA_DIR, opts = {}) {
   if (!app.requestSingleInstanceLock()) { app.quit(); return; }
+  // Opening Akash again (desktop icon) while the launcher runs: show the dashboard
+  app.on('second-instance', (e, argv) => { if (!argv.includes('--launcher')) showDashboard(); });
+  let dash = null;
+  let launcher = null;
+
+  // After an update the app restarts by itself: reopen the TV only if it was open, never pop the dashboard
+  let afterUpdate = null;
+  try {
+    const flag = path.join(DATA_DIR, 'post-update.json');
+    afterUpdate = JSON.parse(fs.readFileSync(flag, 'utf8'));
+    fs.rmSync(flag, { force: true });
+    if (Date.now() - afterUpdate.at > 10 * 60 * 1000) afterUpdate = null;
+  } catch {}
+
+  function showDashboard() {
+    if (!app.isReady()) return;
+    if (dash && !dash.isDestroyed()) { if (dash.isMinimized()) dash.restore(); dash.show(); dash.focus(); return; }
+    let key = '';
+    try { key = JSON.parse(fs.readFileSync(keyFile, 'utf8')).key; } catch {}
+    dash = new BrowserWindow({
+      width: 480, height: 860, minWidth: 380, minHeight: 600, title: 'Akash', backgroundColor: '#121212',
+      icon: path.join(__dirname, 'assets', 'icon.png'), autoHideMenuBar: true, show: false
+    });
+    dash.setMenuBarVisibility(false);
+    dash.on('page-title-updated', (e) => e.preventDefault()); // keep "Akash" (the TV window is "AKASH TV")
+    dash.webContents.setWindowOpenHandler(({ url }) => { shell.openExternal(url); return { action: 'deny' }; });
+    dash.once('ready-to-show', () => dash.show());
+    dash.on('closed', () => { dash = null; });
+    const load = (n) => dash && dash.loadURL(`http://127.0.0.1:8765/?key=${key}`).catch(() => n > 0 && setTimeout(() => load(n - 1), 500));
+    load(20);
+  }
 
   // launcher.js reads these to find its data folder and the .exe to start
   process.env.AKASH_DATA = DATA_DIR;
@@ -18,7 +49,8 @@ module.exports = function runLauncher(DATA_DIR) {
   const keyFile = path.join(DATA_DIR, 'launcher.json');
 
   app.whenReady().then(() => {
-    const launcher = require('./launcher.js');
+    launcher = require('./launcher.js');
+    if (afterUpdate) { if (afterUpdate.tvWasRunning) launcher.startApp(); } else if (opts.showDashboard) showDashboard();
 
     // Start with Windows, in the background
     if (app.isPackaged) app.setLoginItemSettings({ openAtLogin: true, path: process.execPath, args: ['--launcher'] });
@@ -30,7 +62,8 @@ module.exports = function runLauncher(DATA_DIR) {
     tray = new Tray(path.join(__dirname, 'assets', 'icon.png'));
     tray.setToolTip('Akash');
     const menu = () => Menu.buildFromTemplate([
-      { label: 'Open AKASH TV', click: () => spawn(process.execPath, [], { detached: true, stdio: 'ignore' }).unref() },
+      { label: 'Open dashboard', click: () => showDashboard() },
+      { label: 'Start AKASH TV', click: () => launcher.startApp() },
       { label: 'Copy phone link', click: () => clipboard.writeText(phoneLink()) },
       { type: 'separator' },
       { label: `Version ${app.getVersion()}`, enabled: false },
@@ -39,7 +72,7 @@ module.exports = function runLauncher(DATA_DIR) {
       { label: 'Quit Akash (phone control stops)', click: () => app.quit() }
     ]);
     tray.setContextMenu(menu());
-    tray.on('click', () => tray.setContextMenu(menu()));
+    tray.on('click', () => { tray.setContextMenu(menu()); showDashboard(); });
     tray.on('right-click', () => tray.setContextMenu(menu()));
   });
 
