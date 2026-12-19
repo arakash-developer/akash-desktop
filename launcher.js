@@ -27,6 +27,7 @@ function loadKey() {
   return key;
 }
 const KEY = loadKey();
+const googleAuth = require('./google-auth.js')(DATA);
 
 // Filled in by main.js when running inside the installed app (electron-updater)
 let updater = null;
@@ -339,7 +340,8 @@ const page = (msg, desktop) => `<!doctype html><meta name="viewport" content="wi
   body.view-sound main,body.view-display main,body.view-account main{display:none}
   body.view-sound #sound,body.view-display #display,body.view-account #account{display:block}
   .acct{background:#232526;border:1px solid #2f3133;border-radius:14px;padding:18px;display:flex;align-items:center;gap:14px}
-  .acct img{width:52px;height:52px;border-radius:50%;background:#2f3133}
+  .acct img,.acct .ph{width:52px;height:52px;border-radius:50%;background:#2f3133;flex:none}
+  .acct .ph{display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:600;color:#F28761}
   .acct .who{flex:1;min-width:0} .acct .who b{display:block;font-size:16px}
   .acct .who span{display:block;opacity:.6;font-size:13px;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .gbtn{display:flex;align-items:center;justify-content:center;gap:10px;background:#fff;color:#1f1f1f;border:0;border-radius:12px;padding:14px 18px;font-size:15px;font-weight:600;width:100%}
@@ -706,6 +708,55 @@ const page = (msg, desktop) => `<!doctype html><meta name="viewport" content="wi
     });
   }
 
+  // ---- Account (Google sign-in) ----
+  const GICON = '<svg width="18" height="18" viewBox="0 0 48 48"><path fill="#4285F4" d="M45.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h11.8c-.5 2.7-2 5-4.3 6.6v5.5h7C42.5 37 45.1 31.3 45.1 24.5z"/><path fill="#34A853" d="M24 46c5.9 0 10.8-2 14.4-5.3l-7-5.5c-2 1.3-4.5 2.1-7.4 2.1-5.7 0-10.5-3.8-12.2-9H4.5v5.7C8.1 41 15.4 46 24 46z"/><path fill="#FBBC05" d="M11.8 28.3c-.4-1.3-.7-2.7-.7-4.3s.3-3 .7-4.3v-5.7H4.5A22 22 0 0 0 2 24c0 3.6.9 7 2.5 10l7.3-5.7z"/><path fill="#EA4335" d="M24 10.8c3.2 0 6.1 1.1 8.4 3.3l6.2-6.2C34.8 4.3 29.9 2 24 2 15.4 2 8.1 7 4.5 14.3l7.3 5.7c1.7-5.2 6.5-9.2 12.2-9.2z"/></svg>';
+  // The Android app sets window.AkashNative with a googleSignIn() method; a plain browser or the PC dashboard has none.
+  const IS_PHONE_APP = !!(window.AkashNative && window.AkashNative.googleSignIn);
+  function acctRow(a, outAction) {
+    const av = a.picture ? '<img src="' + a.picture + '">' : '<div class="ph">' + (a.email || '?')[0].toUpperCase() + '</div>';
+    return '<div class="acct">' + av +
+      '<div class="who"><b>' + (a.name || 'Signed in') + '</b><span>' + a.email + '</span></div>' +
+      '<button class="outbtn" onclick="' + outAction + '">Sign out</button></div>';
+  }
+  async function loadAccount() {
+    try {
+      const r = await api('/account');
+      document.getElementById('account-upd').textContent = 'Updated ' + new Date().toLocaleTimeString();
+      renderAccount(r);
+    } catch { document.getElementById('account-upd').textContent = 'PC not reachable'; }
+  }
+  function renderAccount(r) {
+    const box = document.getElementById('account-box');
+    if (IS_PHONE_APP) {
+      const linked = r.phone && r.pc && r.phone.email === r.pc.email;
+      box.innerHTML = (r.phone ? acctRow(r.phone, 'phoneSignOut()') :
+        '<button class="gbtn" onclick="phoneSignIn()">' + GICON + ' Sign in with Google</button>') +
+        '<div class="phonelink">PC: <b class="' + (linked ? '' : 'off') + '">' +
+        (linked ? 'Connected (' + r.pc.email + ')' : r.pc ? 'Different Google account on the PC' : 'PC has no Google account signed in') + '</b></div>';
+      return;
+    }
+    box.innerHTML = r.pc ? acctRow(r.pc, 'googleLogout()') :
+      '<button class="gbtn" id="google-btn" onclick="googleLogin()">' + GICON + ' Sign in with Google</button>' +
+      '<div class="phonelink">Opens your browser to sign in. Sign in on your phone with the same Google account to connect it.</div>';
+  }
+  async function googleLogin() {
+    const b = document.getElementById('google-btn'); if (b) { b.disabled = true; b.textContent = 'Check your browser...'; }
+    try { await api('/account/login'); } catch {}
+    setTimeout(loadAccount, 1000);
+  }
+  async function googleLogout() { try { await api('/account/logout'); } catch {} loadAccount(); }
+  function phoneSignIn() { if (window.AkashNative) AkashNative.googleSignIn(); }
+  function phoneSignOut() { if (window.AkashNative) AkashNative.googleSignOut(); setTimeout(loadAccount, 300); }
+  // The Android app calls this once it has a Google ID token (or null after sign-out)
+  window.onPhoneGoogleToken = async function (idToken) {
+    try {
+      await fetch('/account/phone?key=' + KEY + '&json=1', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ idToken })
+      });
+    } catch {}
+    loadAccount();
+  };
+
   function showClips(on) {
     if (on) closePane();
     if (on && document.body.classList.contains('fileview')) showFiles(false);
@@ -945,6 +996,20 @@ http.createServer((req, res) => {
     return;
   }
   const sendJSON = (o) => { res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }); res.end(JSON.stringify(o)); };
+  if (u.pathname === '/account') { sendJSON(googleAuth.status()); return; }
+  if (u.pathname === '/account/login') { sendJSON(googleAuth.login()); return; }
+  if (u.pathname === '/account/logout') { googleAuth.logout(); sendJSON({ ok: true }); return; }
+  if (u.pathname === '/account/phone' && req.method === 'POST') {
+    let body = '';
+    req.setEncoding('utf8');
+    req.on('data', (c) => { body += c; if (body.length > 8192) req.destroy(); });
+    req.on('end', async () => {
+      let idToken = null;
+      try { idToken = JSON.parse(body).idToken; } catch {}
+      sendJSON(await googleAuth.checkPhoneToken(idToken));
+    });
+    return;
+  }
   if (u.pathname === '/audio') {
     const a = u.searchParams;
     let cmd = 'vol';
