@@ -12,7 +12,8 @@
     "launcher": "node launcher.js",
     "launcher-boot": "powershell -ExecutionPolicy Bypass -File start-launcher-on-boot.ps1",
     "launcher-link": "node -e \"const k=require('./pairings/launcher.json').key,os=require('os');Object.values(os.networkInterfaces()).flat().filter(i=>i.family==='IPv4'&&!i.internal).forEach(i=>console.log('http://'+i.address+':8765/?key='+k))\"",
-    "release": "powershell -NoProfile -ExecutionPolicy Bypass -File release-desktop.ps1"
+    "release": "powershell -NoProfile -ExecutionPolicy Bypass -File release-desktop.ps1",
+    "release:mobile": "powershell -NoProfile -ExecutionPolicy Bypass -File release-mobile.ps1"
   },
   "devDependencies": {
     "electron": "^33.0.0",
