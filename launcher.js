@@ -451,6 +451,10 @@ const page = (msg, desktop) => `<!doctype html><meta name="viewport" content="wi
   <p class="hint">AKASH TV opens on the selected screen. If it is running, it moves there right away.</p>
   <div id="disp-list"><p class="empty-s">Loading...</p></div>
 </section>
+<section id="account" class="pane">
+  <header><h2>Account</h2><small id="account-upd"></small></header>
+  <div id="account-box"><p class="empty-s">Loading...</p></div>
+</section>
 <section id="files">
   <header><h2>Files</h2><small id="files-upd"></small></header>
   <label class="upload">
@@ -478,6 +482,7 @@ const page = (msg, desktop) => `<!doctype html><meta name="viewport" content="wi
   <button id="nav-files" onclick="showFiles(true)">${svg('file')}Files</button>
   <button id="nav-sound" onclick="showPane('sound')">${svg('sound')}Sound</button>
   <button id="nav-display" onclick="showPane('display')">${svg('display')}Display</button>
+  <button id="nav-account" onclick="showPane('account')">${svg('account')}Account</button>
   <button class="power" onclick="sheet(true)">${svg('power')}Power</button>
 </nav>
 <div id="sheet" onclick="if(event.target===this)sheet(false)">
@@ -642,8 +647,8 @@ const page = (msg, desktop) => `<!doctype html><meta name="viewport" content="wi
     document.body.classList.add('view-' + name);
     document.getElementById('nav-' + name).classList.add('active');
     history.replaceState(null, '', '#' + name);
-    const load = name === 'sound' ? loadSound : loadDisplays;
-    load(); paneTimer = setInterval(load, name === 'sound' ? 3000 : 6000);
+    const load = name === 'sound' ? loadSound : name === 'display' ? loadDisplays : loadAccount;
+    load(); paneTimer = setInterval(load, name === 'sound' ? 3000 : name === 'display' ? 6000 : 2500);
   }
 
   let snd = null, volTimer = null, volDragging = 0;
