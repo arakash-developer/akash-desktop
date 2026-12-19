@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="88" height="56" viewBox="6 22 88 56" fill="none">
+<g transform="translate(-1 18)"><defs><clipPath id="i"><path d="M34 58 L62 8 Q64 4.5 66 8 L94 58 Z"/></clipPath></defs>
+<path fill="#F46721" d="M8 58 L36 8 Q38 4.5 40 8 L68 58 Z"/>
+<path fill="#F28D3B" d="M34 58 L62 8 Q64 4.5 66 8 L94 58 Z"/>
+<g clip-path="url(#i)"><path fill="#D34624" d="M8 58 L36 8 Q38 4.5 40 8 L68 58 Z"/></g></g>
+</svg>
