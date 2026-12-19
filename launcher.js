@@ -422,7 +422,16 @@ const page = (msg, desktop) => `<!doctype html><meta name="viewport" content="wi
     gap:12px;border-radius:12px;padding:12px 14px;font-size:14px;text-align:left;color:#484D51}
   body.desktop nav button:hover{background:#F9F1ED;color:#121212}
   body.desktop nav button.active{background:#F9F1ED;color:#D34624}
-  body.desktop nav .power{margin-top:auto}
+  body.desktop .navprofile{margin-top:auto;display:flex;align-items:center;gap:6px;border-top:1px solid #E7EBEE;padding:14px 2px 2px}
+  body.desktop .np-main{flex:1;display:flex;align-items:center;gap:10px;background:none;border:0;padding:8px;border-radius:12px;text-align:left;min-width:0;cursor:pointer}
+  body.desktop .np-main:hover{background:#F9F1ED}
+  body.desktop .np-ph{width:36px;height:36px;border-radius:50%;background:#F3F4F6;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:600;color:#F28761;flex:none;overflow:hidden}
+  body.desktop .np-ph img{width:100%;height:100%;border-radius:50%;object-fit:cover}
+  body.desktop .np-who{min-width:0}
+  body.desktop .np-who b{display:block;font-size:13px;font-weight:600;color:#121212;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  body.desktop .np-who small{display:block;font-size:11px;color:#7F8286;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  body.desktop .np-power{flex:none;width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:#F3F4F6;color:#545556;border:0}
+  body.desktop .np-power:hover{background:#F9F1ED;color:#D34624}
   body.desktop main,body.desktop .pane,body.desktop #clips,body.desktop #files{
     margin-left:236px;padding:40px 40px 40px;min-height:100vh;box-sizing:border-box}
   body.desktop main{justify-content:center;align-items:center}
@@ -488,7 +497,13 @@ const page = (msg, desktop) => `<!doctype html><meta name="viewport" content="wi
   <button id="nav-sound" onclick="showPane('sound')">${svg('sound')}Sound</button>
   <button id="nav-display" onclick="showPane('display')">${svg('display')}Display</button>
   <button id="nav-account" onclick="showPane('account')">${svg('account')}Account</button>
-  <button class="power" onclick="sheet(true)">${svg('power')}Power</button>
+  ${desktop ? `<div class="navprofile" id="nav-profile">
+    <button class="np-main" onclick="showPane('account')">
+      <span class="np-ph" id="np-avatar">?</span>
+      <span class="np-who"><b id="np-name">Not signed in</b><small id="np-role">Sign in to connect</small></span>
+    </button>
+    <button class="np-power" onclick="sheet(true)" aria-label="Power" title="Power">${svg('power', 20)}</button>
+  </div>` : `<button class="power" onclick="sheet(true)">${svg('power')}Power</button>`}
 </nav>
 <div id="sheet" onclick="if(event.target===this)sheet(false)">
   <div class="box">
@@ -751,6 +766,18 @@ const page = (msg, desktop) => `<!doctype html><meta name="viewport" content="wi
     box.innerHTML = r.pc ? acctRow(r.pc, 'googleLogout()') :
       '<button class="gbtn" id="google-btn" onclick="googleLogin()">' + GICON + ' Sign in with Google</button>' +
       '<div class="phonelink">Opens your browser to sign in. Sign in on your phone with the same Google account to connect it.</div>';
+    updateNavProfile(r.pc);
+  }
+  // Sidebar's bottom profile widget (desktop only -- absent from the phone layout).
+  function updateNavProfile(a) {
+    if (!document.getElementById('nav-profile')) return;
+    document.getElementById('np-avatar').innerHTML = a ? (a.picture ? '<img src="' + a.picture + '">' : (a.email || '?')[0].toUpperCase()) : '?';
+    document.getElementById('np-name').textContent = a ? (a.name || a.email) : 'Not signed in';
+    document.getElementById('np-role').textContent = a ? 'PC Owner' : 'Sign in to connect';
+  }
+  async function loadNavProfile() {
+    if (!document.getElementById('nav-profile')) return;
+    try { updateNavProfile((await api('/account')).pc); } catch {}
   }
   async function googleLogin() {
     const b = document.getElementById('google-btn'); if (b) { b.disabled = true; b.textContent = 'Check your browser...'; }
@@ -982,6 +1009,8 @@ const page = (msg, desktop) => `<!doctype html><meta name="viewport" content="wi
     $('c-yes').onclick = () => { closeConfirm(); act(a); };
     $('confirm').classList.add('open');
   }
+  loadNavProfile();
+  setInterval(loadNavProfile, 60000);
 </script>`;
 
 http.createServer((req, res) => {
